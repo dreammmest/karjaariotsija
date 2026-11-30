@@ -175,11 +175,13 @@ td.pr{text-align:right;white-space:nowrap}
 .qsheet{position:absolute;left:8px;right:8px;bottom:8px;z-index:800;max-height:62%;display:none;flex-direction:column;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.32);font-size:13px;line-height:1.4;font-family:var(--f-body)}.qsheet.on{display:flex}.qsheet .qbody{overflow:auto;padding:12px 14px;-webkit-overflow-scrolling:touch}.qsheet .qx{position:absolute;top:4px;right:6px;border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;width:32px;height:32px;cursor:pointer}
 .qpop tbody tr:hover td{background:transparent}.qpop .qp tr.on td,.qpop .qp tr.on:hover td{background:var(--accent-soft)}
 .mtools .ghostbtn[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+header .byline{margin:.4rem 0 0;font:600 .8rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 </style>
 <div class="wrap">
 <header>
   <h1>Karjääriotsija</h1>
   <p>Vali toode ja fraktsioon, sisesta objekti koordinaadid ja kogus. Tööriist võrdleb karjääride hindu koos veokuluga ja näitab odavaima või lähima variandi.</p>
+  <p class="byline">Krister Leppiku projekt</p>
 </header>
 <div class="grid">
   <section class="panel">
@@ -232,7 +234,7 @@ td.pr{text-align:right;white-space:nowrap}
   </section>
 </div>
 <section class="panel pres" id="pres" hidden><div id="pout"></div></section>
-<footer>Karjäärid: Maa- ja Ruumiameti maavarade register (27.10.2026); maavaravarud ja aastamäärad: maavarade registri mäeeraldiste eksport (30.11.2026); Läti karjäärid kuni 50 km Eesti piirist: LVĢMC maapõue infosüsteemi kehtivad kaevandamislimiidid ja LVM Zemes dzīles karjääride kaart (09.11.2026). Läti karjääridel avalikke hindu ei ole. Praamiliinid ja veokite piletihinnad: praamid.ee (Virtsu–Kuivastu, Rohuküla–Heltermaa) ja veeteed.com (Rohuküla–Sviby, Triigi–Sõru), vaadatud 12.11.2026; Saaremaa ja Muhu on üks tsoon (Väinatamm). Hinnad ja fraktsioonid: ettevõtete avalikud hinnakirjad ja tootelistid (kontrollitud 09.11.2026; üle 12 kuu vanad hinnakirjad on märgitud ⚠, hinda saab ise parandada nupuga ✎), €/t ilma käibemaksuta, laaditud autole karjääris. Hinnad muutuvad ja suurtele kogustele antakse sageli allahindlust, seega küsi enne tellimist kinnitust. LA-klass on võetud hinnakirjast, toimivusdeklaratsioonist või katseprotokollist (allikas on toote juures), väiksem LA tähendab kõvemat kivi. „pesemata*“ tähendab, et hinnakirjas pole toodet pestuks märgitud. Kaugus arvutatakse mööda teid (OpenStreetMapi teedevõrk) karjääri ala keskpunktini; viimane lõik karjääri väravani on hinnanguline. Lingiga „Teekond Google Mapsis“ saad teekonda vaadata Google Mapsis.</footer>
+<footer>Karjääriotsija on Krister Leppiku projekt. Karjäärid: Maa- ja Ruumiameti maavarade register (27.10.2026); maavaravarud ja aastamäärad: maavarade registri mäeeraldiste eksport (30.11.2026); Läti karjäärid kuni 50 km Eesti piirist: LVĢMC maapõue infosüsteemi kehtivad kaevandamislimiidid ja LVM Zemes dzīles karjääride kaart (09.11.2026). Läti karjääridel avalikke hindu ei ole. Praamiliinid ja veokite piletihinnad: praamid.ee (Virtsu–Kuivastu, Rohuküla–Heltermaa) ja veeteed.com (Rohuküla–Sviby, Triigi–Sõru), vaadatud 12.11.2026; Saaremaa ja Muhu on üks tsoon (Väinatamm). Hinnad ja fraktsioonid: ettevõtete avalikud hinnakirjad ja tootelistid (kontrollitud 09.11.2026; üle 12 kuu vanad hinnakirjad on märgitud ⚠, hinda saab ise parandada nupuga ✎), €/t ilma käibemaksuta, laaditud autole karjääris. Hinnad muutuvad ja suurtele kogustele antakse sageli allahindlust, seega küsi enne tellimist kinnitust. LA-klass on võetud hinnakirjast, toimivusdeklaratsioonist või katseprotokollist (allikas on toote juures), väiksem LA tähendab kõvemat kivi. „pesemata*“ tähendab, et hinnakirjas pole toodet pestuks märgitud. Kaugus arvutatakse mööda teid (OpenStreetMapi teedevõrk) karjääri ala keskpunktini; viimane lõik karjääri väravani on hinnanguline. Lingiga „Teekond Google Mapsis“ saad teekonda vaadata Google Mapsis.</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
