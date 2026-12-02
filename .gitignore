@@ -1,0 +1,6 @@
+dist/
+__pycache__/
+*.pyc
+google_api_key.txt
+*_tulemus.xlsx
+*_tulemus.csv

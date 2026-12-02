@@ -1,0 +1,13 @@
+# Render.com tasuta veebiteenus Karjääriotsija Pythoni API jaoks (Blueprint).
+# Render -> New -> Blueprint -> vali see repositoorium. Aadress tuleb kujul https://karjaariotsija-api.onrender.com
+services:
+  - type: web
+    name: karjaariotsija-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r api/requirements.txt
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/tervis
+    envVars:
+      - key: CORS_ORIGINS
+        value: https://dreammmest.github.io
