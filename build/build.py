@@ -42,13 +42,11 @@ def leht(mall, css_tag, scripts, local, gkey, mnote, artifact=False):
     s = mall.replace("<!--CSS-->", css_tag).replace("<!--SCRIPTS-->", scripts).replace("<!--MNOTE-->", mnote)
     s = s.replace("<!--LOCAL-->\n", "<script>window.LOCAL=true</script>\n" if local else "")
     s = s.replace("<!--GKEY-->\n", gkey)
-    if artifact:  # Claude'i leht lisab ise <!doctype>, <head> ja viewport'i
-        s = s[s.index("<title>"):]
     return s
 
 
 def main():
-    mall, css, app = loe("index.html"), loe("css", "style.css"), loe("js", "app.js")
+    mall, css, app, lisad = loe("index.html"), loe("css", "style.css") + loe("css", "lisad.css"), loe("js", "app.js"), loe("js", "lisad.js")
     data, varu, seis, geo, datajs = andmed()
     net = open(NET, "rb").read()
     site = os.path.join(DIST, "site")
@@ -62,10 +60,10 @@ def main():
     open(os.path.join(site, "data", "teedevork.dat"), "wb").write(net)
     open(os.path.join(site, ".nojekyll"), "w").close()
     open(os.path.join(site, "index.html"), "w", encoding="utf-8").write(leht(
-        mall, '<link rel="stylesheet" href="css/style.css">', '<script src="data/data.js"></script>\n<script src="js/app.js"></script>',
+        mall, '<link rel="stylesheet" href="css/style.css">\n<link rel="stylesheet" href="css/lisad.css">', '<script src="data/data.js"></script>\n<script src="js/app.js"></script>\n<script src="js/lisad.js"></script>',
         True, "", MNOTE_LOCAL))
     # üksikfailid
-    inline = f"<script>\n{datajs}const NETB64=\"{base64.b64encode(net).decode()}\";\n</script>\n<script>\n{app}</script>"
+    inline = f"<script>\n{datajs}const NETB64=\"{base64.b64encode(net).decode()}\";\n</script>\n<script>\n{app}</script>\n<script>\n{lisad}</script>"
     gkey = open(os.path.join(ROOT, "build", "gkey.html"), encoding="utf-8").read()
     open(os.path.join(DIST, "karjaariotsija_google.html"), "w", encoding="utf-8").write(
         leht(mall, f"<style>\n{css}</style>", inline, True, gkey, MNOTE_LOCAL))

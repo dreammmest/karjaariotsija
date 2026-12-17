@@ -1,0 +1,10 @@
+/* ===== 1.0 lisad: veograafik ja mahtude järgi jaotus ===== */
+.s2box{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:0 0 14px;background:var(--bg)}
+.s2box summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--muted);padding:4px 0}
+.s2box .s2f{margin:8px 0 6px;gap:10px}.s2box input[type=text]{background:var(--panel)}
+.v2rows{display:grid;gap:6px;font-size:.88rem;border-left:3px solid var(--line);padding:2px 0 2px 10px}
+.v2row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:baseline}
+.v2k{font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.v2det{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+.v2det>summary{cursor:pointer;font:700 1.02rem var(--f-display);letter-spacing:.02em;padding:2px 0}
+.tag2.split{color:var(--accent)}
