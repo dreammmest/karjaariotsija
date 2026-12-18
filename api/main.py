@@ -114,7 +114,7 @@ def otsi(o: Otsing):
                         "varu_hoiatus": bool(v and o.kogus and (o.kogus > v["kaevandatav"] or (v["vaba"] is not None and o.kogus > v["vaba"])))})
     return {"toode": toode, "fraktsioon": fr, "tsoon": tz, "tulemused": tul,
             "paringul": [{"nimi": n, "km": round(k, 1), "myyja": op} for n, (k, op) in sorted(paringul.items(), key=lambda x: x[1][0])[:10]],
-            "la_teadmata": len(la_teadmata), "teekond": "OpenStreetMapi teedevõrk" if _pr.vork else "linnulend × 1,3"}
+            "la_teadmata": len(la_teadmata), "teekond": "mööda teid" if _pr.vork else "linnulend × 1,3"}
 
 
 def _loigud(p: Projekt):

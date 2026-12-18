@@ -5,10 +5,10 @@ PyCharmis: vajuta Run ja vali menüüst. Käsurealt:
     python muuda_hind.py --vanad               üle 12 kuu vanad ja kuupäevata hinnakirjad müüjate kaupa
     python muuda_hind.py --impordi hinnamuudatused.json    veebitööriistast eksporditud muudatused andmebaasi
     python muuda_hind.py --ajalugu             tehtud muudatuste logi
-    python muuda_hind.py --uuenda-html         kirjuta andmebaasi seis faili karjaariotsija_google.html
+    python muuda_hind.py --uuenda-html         kirjuta andmebaasi seis faili dist/karjaariotsija.html
 
 Iga muudatus logitakse tabelisse hinnamuudatus; hinna kuupäevaks saab tänane päev.
-Pärast muutmist käivita --uuenda-html, et ka veebitööriist (karjaariotsija_google.html) kasutaks uusi hindu.
+Pärast muutmist käivita --uuenda-html, et ka veebitööriist (dist/karjaariotsija.html) kasutaks uusi hindu.
 """
 import argparse
 import datetime
@@ -23,7 +23,7 @@ from leia_karjaar import DB, hinna_vanus, vana_hind  # noqa: E402
 
 GRUPID = ["Täiteliiv / looduslik liiv", "Ehitusliiv / sõelutud liiv", "Looduslik kruus / kruusliiv", "Sõelutud kruus",
           "Purustatud kruus", "Kruuskillustik", "Paekillustik / lubjakivi", "Sõelmed", "Muld / pinnas", "Kivid / veeris / muu"]
-HTML = os.path.join(HERE, "karjaariotsija_google.html")
+HTML = os.path.join(HERE, "dist", "karjaariotsija.html")
 TANA = datetime.date.today().isoformat()
 
 

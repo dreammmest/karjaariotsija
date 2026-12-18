@@ -3,15 +3,9 @@
 PyCharmis: vajuta Run. Programm küsib toote, fraktsiooni, koordinaadid ja koguse.
 Käsurealt: python leia_karjaar.py "Purustatud kruus" 0/32 59.18 25.17 [--kogus 500] [--veokulu 0.20] [--lahim]
            [--la 30]  (ainult tooted, mille LA-klass on teada ja <= 30)   [--pesu pestud|pesemata]
-           [--kandidaate 20] [--ilma-google]
 Andmebaas karjaarid.db peab olema samas kaustas.
 
-Tegelik teekonna pikkus ja sõiduaeg: Google Routes API (Compute Route Matrix).
-Võti loetakse keskkonnamuutujast GOOGLE_MAPS_API_KEY või failist google_api_key.txt (samas kaustas).
-Kui võtit pole, küsib programm selle esimesel käivitamisel ja salvestab faili. Ilma võtmeta
-kasutatakse OpenStreetMapi teedevõrku (teedevork.bin.gz).
-Päritud teekonnad salvestatakse andmebaasi (tabel teekond_vahemalu), et sama päringut ei
-peaks uuesti tegema ega selle eest maksma.
+Teekonna pikkus ja sõiduaeg arvutatakse mööda teid (teedevõrk failis teedevork.bin.gz samas kaustas).
 """
 import argparse
 import datetime
@@ -28,13 +22,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "karjaarid.db")
 KEY_FILE = os.path.join(HERE, "google_api_key.txt")
 ROUTES_URL = "https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix"
+GOOGLE = False  # Google Routes API võtmega teekonna täpsustus on hetkel välja lülitatud
 CACHE_DAYS = 90
 # karjääri/objekti kaugus lähimast teest ja tagavara-arvutus ilma teedevõrguta: tee km ≈ 1,3 × linnulend
 TEGUR = 1.3
 
 
 def loe_voti(interaktiivne):
-    """Google API võti: keskkonnamuutuja -> fail -> küsimine (interaktiivselt)."""
+    """Google API võti: keskkonnamuutuja -> fail -> küsimine (interaktiivselt). Hetkel välja lülitatud (GOOGLE = False)."""
+    if not GOOGLE:
+        return None
     v = os.environ.get("GOOGLE_MAPS_API_KEY", "").strip()
     if v:
         return v
@@ -478,8 +475,8 @@ def main():
     p.add_argument("--koorem", type=float, default=25.0, help="veoki koorem t (praamipileti jagamiseks), vaikimisi 25")
     p.add_argument("--la", type=int, help="maksimaalne LA-klass (nt 30); jätab välja teadmata LA-ga tooted")
     p.add_argument("--pesu", choices=["pestud", "pesemata"], help="liiva pesemine")
-    p.add_argument("--kandidaate", type=int, default=20, help="mitmele lähimale karjäärile Google'ist teekond küsida")
-    p.add_argument("--ilma-google", action="store_true", help="ära kasuta Google Routes API-t")
+    p.add_argument("--kandidaate", type=int, default=20, help=argparse.SUPPRESS)
+    p.add_argument("--ilma-google", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--ilma-lati", action="store_true", help="jäta välja Läti karjäärid (kuni 50 km piirist)")
     a = p.parse_args()
 
@@ -559,8 +556,8 @@ def main():
         elif voti:
             print(f"(Tee km ja aeg: Google Routes API, {min(len(parim), max(a.kandidaate, a.top))} lähimat kandidaati)")
         else:
-            print("(Tee km ja aeg: OpenStreetMapi teedevõrk; karjääri sissesõit hinnanguline. Google API võtmega saab täpsustada.)" if pr.vork
-                  else "(Tee km on hinnang: linnulend × 1,3. Täpse teekonna jaoks lisa teedevork.bin.gz või Google API võti.)")
+            print("(Tee km ja aeg: mööda teid; karjääri sissesõit hinnanguline.)" if pr.vork
+                  else "(Tee km on hinnang: linnulend × 1,3. Täpse teekonna jaoks lisa teedevork.bin.gz.)")
         if not tulem:
             print("Hinnaga karjääri ei leitud.")
         else:

@@ -3,7 +3,7 @@
 PyCharmis: vajuta Run. Programm küsib projektifaili (CSV) või laseb lõigud ükshaaval sisestada.
 Käsurealt:
     python projekt.py projekt.csv [--veokulu 0.20] [--koorem 25] [--uks-karjaar]
-                      [--ilma-lati] [--ilma-google] [--kandidaate 8] [--valja tulemus.csv]
+                      [--ilma-lati] [--valja tulemus.csv]
     python projekt.py --naidis           (kirjutab näidisfaili projekt_naidis.csv)
 
 Projektifail (CSV, eraldaja ; ) – üks rida kihi kohta, sama lõigu read järjest:
@@ -18,7 +18,6 @@ Kogus t = pikkus × laius × paksus × puistetihedus × tihendustegur.
 
 Andmebaas karjaarid.db ja leia_karjaar.py peavad olema samas kaustas.
 Saartele arvutatakse teekond läbi sadamate koos praamipiletiga (nagu leia_karjaar.py).
-Google API võtme olemasolul täpsustatakse iga kihi parimate kandidaatide teekond (vahemälu: teekond_vahemalu).
 """
 import argparse
 import csv
@@ -286,7 +285,7 @@ def kirjuta_xlsx(valja, nimi, read, a, hoiatus, google_viga, voti):
     S["A2"] = f"Karjääriotsija · koostatud {datetime.date.today():%d.%m.%Y} · hinnad ilma KM-ta"
     S["A2"].font = Font(color="6B7570")
     tk = ("Google Routes API (parimad kandidaadid), ülejäänud hinnang" if voti and not google_viga
-          else ("Mööda teid (OpenStreetMapi teedevõrk, © OpenStreetMapi kaastöötajad), saartele koos praamipiletiga" if any(r["valik"] and r["valik"]["rt"].get("teedevork") for r in read)
+          else ("Mööda teid, saartele koos praamipiletiga" if any(r["valik"] and r["valik"]["rt"].get("teedevork") for r in read)
                 else "Hinnang: linnulend × 1,3, saartele läbi sadamate koos praamipiletiga"))
     par = [("Karjääri valik", "Üks karjäär iga materjali kohta" if a.uks_karjaar else "Odavaim iga lõigu jaoks"),
            ("Veokulu €/t·km", a.veokulu), ("Veoki koorem t", a.koorem), ("Teekond", tk)]
@@ -466,8 +465,8 @@ def main():
     p.add_argument("--koorem", type=float, default=25.0, help="veoki koorem t, vaikimisi 25")
     p.add_argument("--uks-karjaar", action="store_true", help="üks karjäär iga materjali kohta (vähem tarnijaid)")
     p.add_argument("--ilma-lati", action="store_true", help="jäta Läti karjäärid välja")
-    p.add_argument("--ilma-google", action="store_true", help="ära kasuta Google Routes API-t")
-    p.add_argument("--kandidaate", type=int, default=8, help="mitu parimat kandidaati kihi kohta Google täpsustab")
+    p.add_argument("--ilma-google", action="store_true", help=argparse.SUPPRESS)
+    p.add_argument("--kandidaate", type=int, default=8, help=argparse.SUPPRESS)
     p.add_argument("--valja", help="tulemuse fail (.xlsx või .csv; vaikimisi <projekt>_tulemus.xlsx, kui openpyxl on olemas)")
     p.add_argument("--csv", action="store_true", help="kirjuta tulemus CSV-na (Exceli asemel)")
     p.add_argument("--naidis", action="store_true", help="kirjuta näidisfail projekt_naidis.csv ja lõpeta")
@@ -522,8 +521,8 @@ def main():
     elif voti:
         print(f"(Iga kihi {a.kandidaate} parima kandidaadi teekond: Google Routes API; ülejäänud hinnang)")
     else:
-        print("(Tee km: OpenStreetMapi teedevõrk, saartele koos praamiga; karjääri sissesõit hinnanguline.)" if pr.vork
-              else "(Tee km on hinnang: linnulend × 1,3, saartele läbi sadamate. Täpsuse jaoks lisa teedevork.bin.gz või Google API võti.)")
+        print("(Tee km: mööda teid, saartele koos praamiga; karjääri sissesõit hinnanguline.)" if pr.vork
+              else "(Tee km on hinnang: linnulend × 1,3, saartele läbi sadamate. Täpsuse jaoks lisa teedevork.bin.gz.)")
     for h in hoiatus:
         print("! " + h)
     for r in read:

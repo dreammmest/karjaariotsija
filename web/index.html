@@ -33,7 +33,6 @@
       </div>
       <label class="f"><span class="lbl">Objekti koordinaadid</span>
         <input type="text" id="coord" placeholder="59.18000, 25.17000" inputmode="decimal">
-        <span class="hint">WGS84 (nt <span class="mono">59.4370, 24.7536</span>, otse Google Mapsist) või L-EST97 X, Y (nt <span class="mono">6588376, 578009</span>). Võid klõpsata ka kaardil.</span>
         <span class="parsed" id="parsed"></span></label>
       <div class="two">
         <label class="f"><span class="lbl">Kogus (t)</span><input type="text" id="qty" inputmode="decimal" value="500"></label>
@@ -42,8 +41,17 @@
       <div class="two">
         <label class="f"><span class="lbl">Veoki koorem (t)</span><input type="text" id="load" inputmode="decimal" value="25"></label>
       </div>
-      <span class="hint">Veokulu = kaugus mööda teid × €/t·km. Teekond arvutatakse OpenStreetMapi teedevõrgu järgi otse siin lehel. Võrdluseks: Harku Karjäär küsib 0,35 €/t·km, Väo Paas 0,15 €/t·km (üle 20 km). Kui karjäär ja objekt on eri saartel või saarel ja mandril, arvutatakse teekond läbi sadamate ning veokulule lisandub praamipilet (veok + haagis + juht, edasi-tagasi), mis jagatakse koormaga.</span>
-<!--GKEY-->
+      <details class="vinfo"><summary>Kuidas veokulu arvutatakse?</summary>
+        <div class="vbody">
+          <p class="vf">Veokulu (€/t) = teekonna pikkus (km) × veokulu (€/t·km)</p>
+          <ul>
+            <li>Teekond on mööda teid objektist karjääri ala keskpunktini.</li>
+            <li>Võrdluseks: Harku Karjäär küsib 0,35 €/t·km, Väo Paas 0,15 €/t·km (üle 20 km).</li>
+            <li>Saartele ja saartelt läheb teekond läbi sadamate. Siis lisandub praamipilet (veok + haagis + juht, edasi-tagasi), mis jagatakse koorma tonnidega.</li>
+            <li>Kokku (€/t) = materjali hind + veokulu. Hinnad on ilma KM-ta.</li>
+          </ul>
+        </div>
+      </details>
       <div class="row">
         <span class="seg" role="group" aria-label="Järjestus"><button type="button" id="sCost" aria-pressed="true">Odavaim kokku</button><button type="button" id="sDist" aria-pressed="false">Lähim</button></span>
         <label class="chk"><input type="checkbox" id="valid" checked> Ainult kehtiva loaga</label>
@@ -67,11 +75,11 @@
     <div class="legend" id="pLegend" hidden style="padding:8px 18px"><span><i style="background:var(--seg);border-radius:3px;height:6px;width:18px"></i>lõik</span><span><i style="background:var(--accent)"></i>valitud karjäär</span><span><i style="background:var(--ferry);border-radius:0;height:3px;width:16px"></i>praam</span><span id="meLeg" hidden><img id="meImg" alt="" style="height:16px;vertical-align:middle;margin-right:4px" hidden>mäeeraldised <span class="tag2" id="meZoom"></span></span></div>
     <div class="legend" id="oLegend" style="padding:8px 18px"><span><i style="background:var(--dot)"></i>muu karjäär</span><span><i style="background:var(--dot-on)"></i>toode olemas</span><span><i style="background:var(--accent)"></i>parimad</span><span><i style="background:var(--panel);box-shadow:inset 0 0 0 2px var(--accent)"></i>hind päringul</span><span><i style="background:var(--border);border-radius:0;height:3px;width:16px"></i>riigipiir</span><span><i style="background:var(--ferry);border-radius:0;height:3px;width:16px"></i>praam</span></div>
     <div id="map" aria-label="Eesti karjääride kaart. Klõpsa, et määrata objekti asukoht. Suumi hiirerattaga või nuppudega."></div>
-    <div class="mapfoot">Klõps kaardil määrab objekti asukoha. Suumi hiirerattaga, kahe sõrmega või +/− nupuga. Rannajoon ja piirid: OpenStreetMap (geo-maps, 100 m). Teedevõrk: © OpenStreetMapi kaastöötajad (ODbL), seis 18.11.2026.</div>
+    <div class="mapfoot">Klõps kaardil määrab objekti asukoha. Suumi hiirerattaga, kahe sõrmega või +/− nupuga.</div>
   </section>
 </div>
 <section class="panel pres" id="pres" hidden><div id="pout"></div></section>
-<footer>Karjääriotsija on Krister Leppiku projekt. Karjäärid: Maa- ja Ruumiameti maavarade register (27.10.2026); maavaravarud ja aastamäärad: maavarade registri mäeeraldiste eksport (30.11.2026); Läti karjäärid kuni 50 km Eesti piirist: LVĢMC maapõue infosüsteemi kehtivad kaevandamislimiidid ja LVM Zemes dzīles karjääride kaart (09.11.2026). Läti karjääridel avalikke hindu ei ole. Praamiliinid ja veokite piletihinnad: praamid.ee (Virtsu–Kuivastu, Rohuküla–Heltermaa) ja veeteed.com (Rohuküla–Sviby, Triigi–Sõru), vaadatud 12.11.2026; Saaremaa ja Muhu on üks tsoon (Väinatamm). Hinnad ja fraktsioonid: ettevõtete avalikud hinnakirjad ja tootelistid (kontrollitud 09.11.2026; üle 12 kuu vanad hinnakirjad on märgitud ⚠, hinda saab ise parandada nupuga ✎), €/t ilma käibemaksuta, laaditud autole karjääris. Hinnad muutuvad ja suurtele kogustele antakse sageli allahindlust, seega küsi enne tellimist kinnitust. LA-klass on võetud hinnakirjast, toimivusdeklaratsioonist või katseprotokollist (allikas on toote juures), väiksem LA tähendab kõvemat kivi. „pesemata*“ tähendab, et hinnakirjas pole toodet pestuks märgitud. Kaugus arvutatakse mööda teid (OpenStreetMapi teedevõrk) karjääri ala keskpunktini; viimane lõik karjääri väravani on hinnanguline. Lingiga „Teekond Google Mapsis“ saad teekonda vaadata Google Mapsis. Veograafik (koormad, ring, veokipäevad) ja mahtude järgi jaotus (registri kaevandatav varu ja loa aastamäär, minimaalse kuluga voo algoritm) on lisatud 1.0-le 2.0 prototüübist.</footer>
+<footer>Karjääriotsija on Krister Leppiku projekt. Karjäärid: Maa- ja Ruumiameti maavarade register (27.10.2026); maavaravarud ja aastamäärad: maavarade registri mäeeraldiste eksport (30.11.2026); Läti karjäärid kuni 50 km Eesti piirist: LVĢMC maapõue infosüsteemi kehtivad kaevandamislimiidid ja LVM Zemes dzīles karjääride kaart (09.11.2026). Läti karjääridel avalikke hindu ei ole. Praamiliinid ja veokite piletihinnad: praamid.ee (Virtsu–Kuivastu, Rohuküla–Heltermaa) ja veeteed.com (Rohuküla–Sviby, Triigi–Sõru), vaadatud 12.11.2026; Saaremaa ja Muhu on üks tsoon (Väinatamm). Hinnad ja fraktsioonid: ettevõtete avalikud hinnakirjad ja tootelistid (kontrollitud 09.11.2026; üle 12 kuu vanad hinnakirjad on märgitud ⚠, hinda saab ise parandada nupuga ✎), €/t ilma käibemaksuta, laaditud autole karjääris. Hinnad muutuvad ja suurtele kogustele antakse sageli allahindlust, seega küsi enne tellimist kinnitust. LA-klass on võetud hinnakirjast, toimivusdeklaratsioonist või katseprotokollist (allikas on toote juures), väiksem LA tähendab kõvemat kivi. „pesemata*“ tähendab, et hinnakirjas pole toodet pestuks märgitud. Kaugus arvutatakse mööda teid karjääri ala keskpunktini; viimane lõik karjääri väravani on hinnanguline. Lingiga „Teekond Google Mapsis“ saad teekonda vaadata Google Mapsis. Veograafik (koormad, ring, veokipäevad) ja mahtude järgi jaotus (registri kaevandatav varu ja loa aastamäär, minimaalse kuluga voo algoritm) on lisatud 1.0-le 2.0 prototüübist. Teedevõrk, rannajoon ja piirid: © OpenStreetMapi kaastöötajad (ODbL).</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <!--SCRIPTS-->

@@ -149,26 +149,6 @@ function fillFr(){const v=$("grp").value;const sel=$("fr").value;
  if(ks.includes(sel))$("fr").value=sel}
 
 let target=null,res=[],noPrice=[],sel=0,sortBy="cost",GEN=0,GSTAT="";
-const GCACHE=new Map();
-function gkey(){const el=$("gkey");return el?el.value.trim():""}
-async function refine(cand,pc,rate,gen){
- try{
-  const need=cand.filter(z=>!GCACHE.has(ck(pc,z.q)));
-  for(let i=0;i<need.length;i+=25){const part=need.slice(i,i+25);
-   const body={origins:[{waypoint:{location:{latLng:{latitude:pc.lat,longitude:pc.lon}}}}],destinations:part.map(z=>({waypoint:{location:{latLng:{latitude:z.q.lat,longitude:z.q.lon}}}})),travelMode:"DRIVE",routingPreference:"TRAFFIC_UNAWARE"};
-   const r=await fetch("https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix",{method:"POST",headers:{"Content-Type":"application/json","X-Goog-Api-Key":gkey(),"X-Goog-FieldMask":"originIndex,destinationIndex,status,condition,distanceMeters,duration"},body:JSON.stringify(body)});
-   const js=await r.json();
-   if(!r.ok)throw new Error((js.error&&js.error.message)||("HTTP "+r.status));
-   (Array.isArray(js)?js:[js]).forEach(el=>{const z=part[el.destinationIndex||0];GCACHE.set(ck(pc,z.q),el.condition==="ROUTE_EXISTS"&&el.distanceMeters!=null?{km:el.distanceMeters/1000,min:parseFloat(String(el.duration||"0s"))/60}:null)});
-  }
-  if(gen!==GEN)return;
-  let n=0;cand.forEach(z=>{const v=GCACHE.get(ck(pc,z.q));if(v){z.road=v.km;z.min=v.min;z.g=true;z.haul=Math.max(0,v.km-z.rt.fkm)*rate+z.rt.fee;z.total=z.price!=null?z.price+z.haul:null;n++}});
-  cand.sort(sortBy==="cost"?(a,b)=>a.total-b.total:(a,b)=>a.road-b.road);
-  res=cand.slice(0,15);sel=0;GSTAT=`Tee km ja sõiduaeg: Google Routes API (${n} lähimat karjääri).`;
- }catch(e){if(gen!==GEN)return;GSTAT="Google'i teekonda ei saanud: "+String(e.message).replace(/\.+$/,"")+". Näitan teedevõrgu järgi arvutatud teekonda.";res=cand.slice(0,15)}
- render();draw();
-}
-function ck(pc,q){return pc.lat.toFixed(4)+","+pc.lon.toFixed(4)+">"+q.id}
 function store(){try{localStorage.setItem("ko2",JSON.stringify({la:$("la").value,pe:$("pesu").value,g:$("grp").value,f:$("fr").value,c:$("coord").value,q:$("qty").value,r:$("rate").value,l:$("load").value,v:$("valid").checked,n:$("nodata").checked,lv:$("lv").checked,s:sortBy}))}catch(e){}}
 function restore(){try{const o=JSON.parse(localStorage.getItem("ko2")||"null");if(!o)return false;$("grp").value=o.g;fillFr();$("fr").value=o.f;$("coord").value=o.c;$("qty").value=o.q;$("rate").value=o.r;if(o.l!=null)$("load").value=o.l;$("valid").checked=o.v;$("nodata").checked=o.n;if(o.lv!=null)$("lv").checked=o.lv;if(o.la!=null)$("la").value=o.la;if(o.pe!=null)$("pesu").value=o.pe;sortBy=o.s||"cost";setSort();return true}catch(e){return false}}
 function setSort(){$("sCost").setAttribute("aria-pressed",sortBy==="cost");$("sDist").setAttribute("aria-pressed",sortBy==="dist")}
@@ -181,8 +161,8 @@ function badges(p){let b="";if(p.la)b+=`<span class="pill" title="${esc(p.las)}"
 function run(){
  const pc=parseCoord(normalize($("coord").value)),P=$("parsed");
  if(pc.err){P.className="parsed err";P.textContent=pc.err;target=null;res=[];noPrice=[];render();draw();return}
- target=pc;const [Nn,E]=LE.toLest(pc.lat,pc.lon);
- P.className="parsed";P.textContent=`WGS84 ${pc.lat.toFixed(5)}, ${pc.lon.toFixed(5)} · L-EST97 X ${Math.round(Nn)}, Y ${Math.round(E)}`;
+ target=pc;
+ P.className="parsed";P.textContent="";
  const valid=$("valid").checked,rate=num("rate",0.2),road=ROADF,load=Math.max(1,num("load",25)),v=$("grp").value;
  const tz=ZONE(pc.lat,pc.lon),TP=[pc.lat,pc.lon];target.zn=tz;const NR=netFrom(pc.lat,pc.lon,rate,load);RUNCTX={NR,TP,tz,rate,load};
  res=[];noPrice=[];
@@ -205,8 +185,7 @@ function run(){
  noPrice=noPrice.slice(0,10);sel=0;
  res.forEach(z=>{z.road=z.rt.road;z.min=z.rt.min??null;z.g=false});
  const gen=++GEN;
- if(window.LOCAL&&gkey()&&res.length){RESALL=res;const cand=res.slice(0,20);res=cand.slice(0,15);GSTAT="Küsin Google'ist teekondi…";render();draw();store();refine(cand,pc,rate,gen);return}
- GSTAT=window.LOCAL&&$("gkey")&&!gkey()?"Lisa Google API võti, kui tahad teekonda Google'i järgi täpsustada.":"";
+ GSTAT="";
  RESALL=res;res=res.slice(0,15);render();draw();store();
  if(window.API_URL&&v.startsWith("g")&&res.length)apiRefine(pc,gen);
  if(window.pmUpdate)pmUpdate();
@@ -244,7 +223,7 @@ function render(){
   if(window._laUnknown)h+=`<p class="hint">LA-filter jätab välja ${window._laUnknown} karjääri, mille toote LA-klass ei ole avalikult teada.</p>`;
   h+=`<div class="best"><span class="tag">${sel===0?(sortBy==="cost"?"Odavaim kokku":(r.np?"Lähim karjäär (hind päringul)":"Lähim hinnaga karjäär")):"Valitud: "+(sel+1)+". koht"}</span>
   <h2>${esc(q.nimi)}</h2>${varuLine(q,qty)}
-  ${r.rt.fer.length?(r.g?`<div class="dist"><b>${fmtKm(r.road)} km</b><span>mööda teed koos praamiga (Google) · sõiduaeg ~${Math.round(r.min)} min · praam: ${r.rt.fer.map(f=>esc(f.nimi)).join(" + ")}</span></div>`:`<div class="dist"><b>${r.rt.net?"":"~"}${fmtKm(r.road)} km</b><span>${r.rt.net?"mööda teid ja praamiga (OpenStreetMapi teedevõrk)":"läbi sadamate"}, praam ${r.rt.fer.map(f=>esc(f.nimi)+" (~"+f.min+" min)").join(" + ")} · autoga ${r.rt.net?"":"~"}${fmtKm(r.rt.drive)} km + praamiga ${fmtKm(r.rt.fkm)} km${r.rt.net?" · sõiduaeg ~"+Math.round(r.rt.min)+" min k.a praam (ooteajata)":""} · linnulennult ${fmtKm(r.rt.air)} km</span></div>`)+`<p class="hint ferry">Karjäär on ${ZN[q.zn]}, objekt ${ZN[target.zn]}. Veokulu sisaldab praamipileteid ${eur(r.rt.fee)} €/t: ${r.rt.fer.map(f=>esc(f.nimi)+" "+eur(f.pilet)+" € (KM-ga; "+esc(f.koos)+")").join("; ")}, arvestatud ilma KM-ta, edasi-tagasi (tagasi tühjalt) ja koormaga ${fmtKm(num("load",25))} t veoki kohta.<br>${r.rt.fer.map(f=>{const u=/veeteed/.test(f.src)?"https://www.veeteed.com/":"https://www.praamid.ee/";return `<a class="flink" href="${u}" target="_blank" rel="noopener">Piletid: ${esc(f.nimi)} ↗</a>`}).join("")}</p>`:(r.g?`<div class="dist"><b>${fmtKm(r.road)} km</b><span>mööda teed (Google) · sõiduaeg ~${Math.round(r.min)} min · linnulennult ${fmtKm(r.km)} km ${bearing(target.lat,target.lon,q.lat,q.lon)} suunas</span></div>`:(r.rt.net?`<div class="dist"><b>${fmtKm(r.road)} km</b><span>mööda teid (OpenStreetMapi teedevõrk) · sõiduaeg ~${Math.round(r.rt.min)} min · linnulennult ${fmtKm(r.rt.air)} km ${bearing(target.lat,target.lon,q.lat,q.lon)} suunas</span></div>`:`<div class="dist"><b>${fmtKm(r.km)} km</b><span>linnulennult objektist ${bearing(target.lat,target.lon,q.lat,q.lon)} suunas · tee hinnanguliselt ~${fmtKm(r.km*road)} km${NETD?" (karjäär on teedevõrgust väljas)":NETERR?"":" (teedevõrk laadib…)"}</span></div>`))}
+  ${r.rt.fer.length?`<div class="dist"><b>${r.rt.net?"":"~"}${fmtKm(r.road)} km</b><span>${r.rt.net?"mööda teid ja praamiga":"läbi sadamate"}, praam ${r.rt.fer.map(f=>esc(f.nimi)+" (~"+f.min+" min)").join(" + ")} · autoga ${r.rt.net?"":"~"}${fmtKm(r.rt.drive)} km + praamiga ${fmtKm(r.rt.fkm)} km${r.rt.net?" · sõiduaeg ~"+Math.round(r.rt.min)+" min k.a praam (ooteajata)":""} · linnulennult ${fmtKm(r.rt.air)} km</span></div>`+`<p class="hint ferry">Karjäär on ${ZN[q.zn]}, objekt ${ZN[target.zn]}. Veokulu sisaldab praamipileteid ${eur(r.rt.fee)} €/t: ${r.rt.fer.map(f=>esc(f.nimi)+" "+eur(f.pilet)+" € (KM-ga; "+esc(f.koos)+")").join("; ")}, arvestatud ilma KM-ta, edasi-tagasi (tagasi tühjalt) ja koormaga ${fmtKm(num("load",25))} t veoki kohta.<br>${r.rt.fer.map(f=>{const u=/veeteed/.test(f.src)?"https://www.veeteed.com/":"https://www.praamid.ee/";return `<a class="flink" href="${u}" target="_blank" rel="noopener">Piletid: ${esc(f.nimi)} ↗</a>`}).join("")}</p>`:(r.rt.net?`<div class="dist"><b>${fmtKm(r.road)} km</b><span>mööda teid · sõiduaeg ~${Math.round(r.rt.min)} min · linnulennult ${fmtKm(r.rt.air)} km ${bearing(target.lat,target.lon,q.lat,q.lon)} suunas</span></div>`:`<div class="dist"><b>${fmtKm(r.km)} km</b><span>linnulennult objektist ${bearing(target.lat,target.lon,q.lat,q.lon)} suunas · tee hinnanguliselt ~${fmtKm(r.km*road)} km${NETD?" (karjäär on teedevõrgust väljas)":NETERR?"":" (teedevõrk laadib…)"}</span></div>`)}
   ${r.price==null?`<div class="cost"><div><span>Materjal</span><b>päringul</b></div><div><span>Vedu</span><b>${eur(r.haul)} €/t</b></div><div class="tot"><span>Kokku</span><b>${eur(r.haul)} €/t + materjal</b></div></div>
   ${qty?`<div class="hint">Vedu ${big(qty)} t ≈ <b>${big(qty*r.haul)} €</b> ilma KM-ta. Materjali hinna küsi müüjalt${r.q.riik==="LV"&&r.np==="päringul"?" (LVM Vidzeme +371 29335178)":""}.</div>`:""}`:`<div class="cost"><div><span>Materjal</span><b>${eur(r.price)} €/t</b></div><div><span>Vedu</span><b>${eur(r.haul)} €/t</b></div><div class="tot"><span>Kokku</span><b>${eur(r.total)} €/t</b></div></div>
   ${qty?`<div class="hint">${big(qty)} t × ${eur(r.total)} €/t ≈ <b>${big(qty*r.total)} €</b> (materjal ${big(qty*r.price)} € + vedu ${big(qty*r.haul)} €, ilma KM-ta)</div>`:""}`}
@@ -497,7 +476,6 @@ $("frm").addEventListener("submit",e=>{e.preventDefault();$("ex").hidden=true;AU
 $("grp").addEventListener("change",()=>{fillFr();attrUI();run()});
 ["fr","valid","nodata","la","pesu","lv"].forEach(id=>$(id).addEventListener("change",run));
 ["qty","rate","load"].forEach(id=>$(id).addEventListener("input",()=>{if(target)run()}));
-if($("gkey")){try{$("gkey").value=localStorage.getItem("gkey")||""}catch(e){}$("gkey").addEventListener("change",()=>{try{localStorage.setItem("gkey",gkey())}catch(e){}run()})}
 $("coord").addEventListener("input",()=>$("ex").hidden=true);
 $("sCost").onclick=()=>{sortBy="cost";setSort();run()};$("sDist").onclick=()=>{sortBy="dist";setSort();run()};
 if(restore()){$("ex").hidden=true}else{$("grp").value="g4";fillFr();$("fr").value="0/32";$("coord").value="59.18000, 25.17000"}
@@ -658,7 +636,7 @@ function pjRender(){
   <span class="tag">${esc(PJ.nimi||"Projekt")} · ${PJ.opt==="one"?"üks karjäär materjali kohta":PJ.opt==="cap"?"mahtude järgi jaotatud":"odavaim iga lõigu jaoks"}</span>
   <div class="cost"><div><span>Materjal</span><b>${big(mat)} €</b></div><div><span>Vedu</span><b>${big(ved)} €</b></div><div class="tot"><span>Kokku</span><b>${big(mat+ved)} €</b></div></div>
   ${window.v2ProjSummary?v2ProjSummary():""}
-  <div class="hint">${big(tt)} t, umbes ${big(tr)} veokoormat (${n2(load)} t), ilma KM-ta. Teekond: ${NETD?"mööda teid (OpenStreetMapi teedevõrk)":"hinnanguline (teedevõrk laadib…)"}${fer?", saartele koos praamipiletiga":""}.</div>
+  <div class="hint">${big(tt)} t, umbes ${big(tr)} veokoormat (${n2(load)} t), ilma KM-ta. Teekond: ${NETD?"mööda teid":"hinnanguline (teedevõrk laadib…)"}${fer?", saartele koos praamipiletiga":""}.</div>
   ${ok.some(r=>stale(r.pick.best)===2)?`<div class="hint stalew">⚠ ${ok.filter(r=>stale(r.pick.best)===2).length} kihi hind pärineb üle ${STALE_M} kuu vanast hinnakirjast (tabelis märgitud ⚠). Küsi müüjalt kehtiv hind.</div>`:""}
   ${warn.length||miss.length?`<div class="pwarn">${warn.map(w=>`<div>${w}</div>`).join("")}${miss.map(r=>`<div>${esc(r.s.nimi)}, ${r.li+1}. kiht (${esc(matName(r.L))}): hinnaga toodet ei leitud.</div>`).join("")}</div>`:""}
   <div class="row"><button type="button" class="btn" id="pXlsx">Laadi alla Excel</button><button type="button" class="ghostbtn" id="pCsv">CSV</button><button type="button" class="ghostbtn" id="pCopy">Kopeeri tabel</button>${window.reqHTML?`<button type="button" class="ghostbtn" id="pReq">Koosta hinnapäringud</button>`:""}<span class="hint" id="pMsg"></span></div>
@@ -752,7 +730,7 @@ async function pjXlsx(){
  S.columns=[{width:30},{width:30},{width:24},{width:12},{width:12},{width:12},{width:14}];
  S.getCell("A1").value=PJ.nimi||"Projekt";S.getCell("A1").font={bold:true,size:16};
  S.getCell("A2").value=`Karjääriotsija · koostatud ${today} · hinnad ilma KM-ta`;S.getCell("A2").font={color:{argb:"FF6B7570"}};
- const par=[["Karjääri valik",PJ.opt==="one"?"Üks karjäär iga materjali kohta":PJ.opt==="cap"?"Mahtude järgi jaotatud (varud ja aastamäär)":"Odavaim iga lõigu jaoks"],["Veokulu €/t·km",pf(PJ.rate,.2)],["Veoki koorem t",pf(PJ.load,25)],["Teekond",NETD?"Mööda teid (OpenStreetMapi teedevõrk, © OpenStreetMapi kaastöötajad), saartele koos praamipiletiga; karjääri sissesõit hinnanguline":"Hinnang: linnulend × tegur, saartele läbi sadamate koos praamipiletiga"]];
+ const par=[["Karjääri valik",PJ.opt==="one"?"Üks karjäär iga materjali kohta":PJ.opt==="cap"?"Mahtude järgi jaotatud (varud ja aastamäär)":"Odavaim iga lõigu jaoks"],["Veokulu €/t·km",pf(PJ.rate,.2)],["Veoki koorem t",pf(PJ.load,25)],["Teekond",NETD?"Mööda teid, saartele koos praamipiletiga; karjääri sissesõit hinnanguline":"Hinnang: linnulend × tegur, saartele läbi sadamate koos praamipiletiga"]];
  par.forEach((x,i)=>{S.getCell(4+i,1).value=x[0];S.getCell(4+i,2).value=x[1];S.getCell(4+i,1).font={color:{argb:"FF6B7570"}};S.getCell(4+i,2).alignment={horizontal:"left"}});
  const R0=10,L="'Lõigud ja kihid'!";
  const tots=[["Materjal",{formula:`SUMPRODUCT(${L}J2:J${last},${L}P2:P${last})`,result:PRES.rows.reduce((s,r)=>s+(r.pick?r.pick.price*r.t:0),0)},EUR0],
