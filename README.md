@@ -28,6 +28,7 @@ GitHub Actions käivitab iga muudatuse järel Pythoni: kontrollib arvutusi (`bui
 python leia_karjaar.py                      # küsib toote, fraktsiooni ja koordinaadid
 python projekt.py projekt_naidis.csv        # projekti arvutus, tulemus Excelis (pip install openpyxl)
 python build/build.py                       # ehita veebileht kausta dist/
+python muuda_hind.py --impordi hinnamuudatused.json   # veebilehel parandatud/lisatud hinnad (ka uued oma tooted) andmebaasi
 pip install -r api/requirements.txt
 uvicorn api.main:app --reload               # API: http://127.0.0.1:8000/docs
 ```

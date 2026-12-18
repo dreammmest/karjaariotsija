@@ -136,6 +136,24 @@ def impordi(db, fail):
     ok = 0
     for d in data:
         tid, uus = d.get("toode_id"), d.get("uus_hind")
+        if tid is None and d.get("uus_toode"):
+            # veebitööriistas lisatud oma toode karjäärile, mille hinnakirjas seda toodet polnud
+            k = db.execute("select nimi, kaevandaja from karjaar where id=?", (d.get("karjaar_id"),)).fetchone()
+            if not k or uus is None or not d.get("tootegrupp"):
+                print(f"  ! uus toode ({d.get('karjaar')}: {d.get('toode')}) – karjääri ei leitud, jäi vahele")
+                continue
+            kp = d.get("kuupaev") or TANA
+            cur = db.execute("""insert into toode(karjaar_id, operaator, allika_karjaar, tootegrupp, toode, fraktsioon, hind_eur_t, hind_kuupaev,
+                                allikas, markus, la_klass, la_allikas, pesu, pesu_allikas, kontrollitud) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                             (d["karjaar_id"], k[1], k[0], d["tootegrupp"], d.get("toode"), d.get("fraktsioon") or "", float(uus), kp,
+                              "oma hind (veebitööriist)", "hind sisestatud käsitsi", d.get("la_klass") or None,
+                              "oma sisestus" if d.get("la_klass") else None, d.get("pesu") or None,
+                              "oma sisestus" if d.get("pesu") else None, TANA))
+            db.execute("insert into hinnamuudatus(toode_id, aeg, vana_hind, uus_hind, vana_kuupaev, markus) values(?,?,?,?,?,?)",
+                       (cur.lastrowid, datetime.datetime.now().isoformat(timespec="seconds"), None, float(uus), None, "uus toode veebitööriistast"))
+            print(f"  {k[0]}: uus toode {d.get('toode')}  -> {uus} €/t")
+            ok += 1
+            continue
         r = db.execute("select t.toode, k.nimi, t.hind_eur_t from toode t join karjaar k on k.id=t.karjaar_id where t.id=?", (tid,)).fetchone()
         if not r or uus is None:
             print(f"  ! toode {tid} ({d.get('karjaar')}: {d.get('toode')}) – ei leitud, jäi vahele")

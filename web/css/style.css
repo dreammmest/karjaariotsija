@@ -164,3 +164,4 @@ td.pr{text-align:right;white-space:nowrap}
 .mtools .ghostbtn[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 header .byline{margin:.4rem 0 0;font:600 .8rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .qp .xbtn.pe{margin-left:6px}.addp{margin-top:4px}.tag2.own{color:var(--accent);font-weight:600}tr.npedit td{background:var(--bg)}tr.npedit .plist{margin:4px 0 6px}
+.qown{margin-top:6px}.pedit2{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pedit2 .pedit{display:flex;gap:4px;flex-wrap:wrap}td.pr .addp{font-size:11px;padding:2px 6px;white-space:nowrap}

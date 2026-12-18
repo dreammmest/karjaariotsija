@@ -5,7 +5,7 @@ const n1=v=>v==null||!isFinite(v)?"–":(Math.round(v*10)/10).toLocaleString("et
 const nf=v=>String(v).replace(".",",");
 
 /* ---------- veograafiku seaded ---------- */
-const S2D={H:10,T0:25,N:1,fw:30};
+const S2D={H:10,T0:25,N:1};
 let S2=Object.assign({},S2D);
 try{const o=JSON.parse(localStorage.getItem("k1set")||"null");if(o)Object.keys(S2D).forEach(k=>{if(isFinite(o[k]))S2[k]=+o[k]})}catch(e){}
 function s2Save(){try{localStorage.setItem("k1set",JSON.stringify(S2))}catch(e){}}
@@ -13,7 +13,7 @@ function s2Panel(){
  const f=(k,l)=>`<label class="f"><span class="lbl">${l}</span><input type="text" inputmode="decimal" data-s2="${k}" value="${nf(S2[k])}"></label>`;
  return`<summary>Veograafiku seaded</summary><div class="form s2f">
   <div class="two">${f("H","Tööpäev, h")}${f("T0","Laadimine + mahalaadimine, min")}</div>
-  <div class="two">${f("N","Veokeid")}${f("fw","Praami ootus ühes suunas, min")}</div>
+  <div class="two">${f("N","Veokeid")}</div>
   <div class="row"><button type="button" class="linkbtn" id="s2Reset">Taasta vaikeväärtused</button></div></div>`}
 let s2T=null;
 function s2Bind(){const b=$("s2box");if(!b)return;b.innerHTML=s2Panel();
@@ -21,12 +21,12 @@ function s2Bind(){const b=$("s2box");if(!b)return;b.innerHTML=s2Panel();
   clearTimeout(s2T);s2T=setTimeout(()=>{if(MODE==="proj"){if(PRES)pjRender()}else render()},200)};
  b.onclick=e=>{if(e.target.id!=="s2Reset")return;S2=Object.assign({},S2D);s2Save();s2Bind();if(MODE==="proj"){if(PRES)pjRender()}else render()}}
 
-/* ---------- veograafik: ring = sõit sinna ja tagasi + laadimine; praamiga lisandub ootus mõlemas suunas ---------- */
+/* ---------- veograafik: ring = sõit sinna ja tagasi (praamiga koos ülesõiduajaga) + laadimine ---------- */
 function oneWayMin(rt,z){if(z&&z.g&&z.min)return z.min;if(rt.min!=null&&isFinite(rt.min))return rt.min;return (rt.drive||rt.road||0)/55*60+(rt.fmin||0)}
-function sched(t,min1,nfer,load){const cyc=2*min1+S2.T0+2*nfer*S2.fw,trips=Math.floor(S2.H*60/cyc),loads=Math.ceil(t/load);return{cyc,trips,loads,vd:trips>0?loads/trips:Infinity}}
+function sched(t,min1,load){const cyc=2*min1+S2.T0,trips=Math.floor(S2.H*60/cyc),loads=Math.ceil(t/load);return{cyc,trips,loads,vd:trips>0?loads/trips:Infinity}}
 const fmtDays=d=>!isFinite(d)?"–":d<1?"alla 1 tööpäeva":`${n1(d)} tööpäeva`;
 function v2Best(r,qty){
- if(!(qty>0))return"";const load=Math.max(1,num("load",25)),s=sched(qty,oneWayMin(r.rt,r),r.rt.fer.length,load);
+ if(!(qty>0))return"";const load=Math.max(1,num("load",25)),s=sched(qty,oneWayMin(r.rt,r),load);
  return`<div class="v2rows"><div class="v2row"><span class="v2k">Vedu</span><span>${s.trips?`<b>${big(s.loads)} koormat</b> · ring ~${Math.round(s.cyc)} min, ${s.trips} reisi veoki kohta päevas · ${S2.N} veokiga <b>${fmtDays(s.vd/S2.N)}</b>`:`üks ring (~${n1(s.cyc/60)} h) ei mahu ${n1(S2.H)}-tunnisesse tööpäeva`}</span></div></div>`}
 
 /* ---------- mahtude järgi jaotus: minimaalse kuluga voog ----------
@@ -74,7 +74,7 @@ function v2SplitTag(r){if(!r.alloc||r.alloc.length<2)return"";return`<br><span c
 const ALC=r=>r.alloc&&r.alloc.length?r.alloc:r.pick?[{c:r.pick,t:r.t}]:[];
 function projStats(){
  const load=PRES.load,Q2=new Map();let vd=0,loads=0,tt=0,noFit=0;
- PRES.rows.forEach(r=>ALC(r).forEach(a=>{const c=a.c,s=sched(a.t,oneWayMin(c.rt),c.rt.fer.length,load);tt+=a.t;loads+=s.loads;if(isFinite(s.vd))vd+=s.vd;else noFit++;
+ PRES.rows.forEach(r=>ALC(r).forEach(a=>{const c=a.c,s=sched(a.t,oneWayMin(c.rt),load);tt+=a.t;loads+=s.loads;if(isFinite(s.vd))vd+=s.vd;else noFit++;
   const o=Q2.get(c.q.id)||{q:c.q,t:0,loads:0,vd:0,cyc:s.cyc,trips:s.trips,km:c.rt.road};o.t+=a.t;o.loads+=s.loads;o.vd+=isFinite(s.vd)?s.vd:0;Q2.set(c.q.id,o)}));
  return{vd,loads,tt,noFit,byQ:[...Q2.values()].sort((a,b)=>b.t-a.t)}}
 function v2ProjSummary(){if(!PRES||!PRES.rows.some(r=>r.pick))return"";
@@ -86,7 +86,7 @@ function v2ProjExtra(){if(!PRES||!PRES.rows.some(r=>r.pick))return"";const S=pro
   <p class="hint">Karjäärid, mille kohta registris andmeid pole (nt Läti), saavad piiramatu mahu. Mahud on maa sees oleva varu järgi, mitte laoseis.</p></details>`;
  h+=`<details class="v2det"><summary>Veograafik karjääride kaupa</summary><div class="tbl"><table><thead><tr><th>Karjäär</th><th class="km">t</th><th class="km">tee km</th><th class="km">koormaid</th><th class="km">ring min</th><th class="km">reise / veok / päev</th><th class="km">veokipäevi</th></tr></thead><tbody>
   ${S.byQ.map(o=>`<tr><td>${esc(o.q.nimi)}</td><td class="km">${big(o.t)}</td><td class="km">${fmtKm(o.km)}</td><td class="km">${big(o.loads)}</td><td class="km">${Math.round(o.cyc)}</td><td class="km">${o.trips||"–"}</td><td class="km">${n1(o.vd)}</td></tr>`).join("")}</tbody></table></div>
-  <p class="hint">Ring = sõit karjääri ja tagasi + laadimine ja mahalaadimine (${n1(S2.T0)} min)${PRES.rows.some(r=>ALC(r).some(a=>a.c.rt.fer.length))?` + praami ootus ${n1(S2.fw)} min suunas`:""}; tööpäev ${n1(S2.H)} h (muuda „Veograafiku seadetes“).</p></details>`;
+  <p class="hint">Ring = sõit karjääri ja tagasi + laadimine ja mahalaadimine (${n1(S2.T0)} min)${PRES.rows.some(r=>ALC(r).some(a=>a.c.rt.fer.length))?" (praamiga koos ülesõiduajaga, ooteajata)":""}; tööpäev ${n1(S2.H)} h (muuda „Veograafiku seadetes“).</p></details>`;
  return h}
 function v2PanelFields(){return`<div class="two"><label class="f"><span class="lbl">Tarneperiood, kuud</span><input type="text" inputmode="decimal" data-pj="dur" value="${esc(PJ.dur??12)}"><span class="hint">mahtude jaotuses: aastamäär × periood</span></label>
  <label class="f"><span class="lbl">Veokeid / tähtaeg tööpäevades</span><span class="pg2"><input type="text" inputmode="decimal" data-pj="trucks" value="${esc(PJ.trucks??"")}" placeholder="${S2.N}"><input type="text" inputmode="decimal" data-pj="days" value="${esc(PJ.days??"")}" placeholder="tähtaeg"></span></label></div>`}
@@ -96,7 +96,7 @@ function v2Xlsx(wb,head,F){
  const ws=wb.addWorksheet("Jaotus ja vedu",{views:[{state:"frozen",ySplit:1}]});
  ws.columns=[{header:"Lõik",width:20},{header:"Kiht",width:6},{header:"Materjal",width:30},{header:"Karjäär",width:30},{header:"Müüja",width:24},{header:"Kogus t",width:10},{header:"Kokku €/t",width:11},{header:"Summa €",width:12},{header:"Tee km",width:9},{header:"Koormaid",width:10},{header:"Ring min",width:9},{header:"Veokipäevi",width:11}];
  head(ws.getRow(1));let i=0;
- PRES.rows.forEach(r=>ALC(r).forEach(a=>{const c=a.c,s=sched(a.t,oneWayMin(c.rt),c.rt.fer.length,PRES.load);
+ PRES.rows.forEach(r=>ALC(r).forEach(a=>{const c=a.c,s=sched(a.t,oneWayMin(c.rt),PRES.load);
   const row=ws.addRow([r.s.nimi,r.li+1,matName(r.L),c.q.nimi,c.best.o,a.t,c.total,c.total*a.t,c.rt.road,s.loads,Math.round(s.cyc),isFinite(s.vd)?s.vd:null]);
   [[6,F.INT],[7,F.EUR],[8,F.EUR0],[9,"0.0"],[10,F.INT],[12,"0.0"]].forEach(([j,f])=>row.getCell(j).numFmt=f);if(i++%2)row.eachCell({includeEmpty:true},x=>x.fill={type:"pattern",pattern:"solid",fgColor:{argb:F.ZEBRA}})}));
  const S=projStats(),N=Math.max(1,Math.round(pf(PJ.trucks,S2.N))),t=ws.rowCount+2;

@@ -78,29 +78,58 @@ const STALE_M=12;
 let OV={};try{OV=JSON.parse(localStorage.getItem("khind")||"{}")||{}}catch(e){OV={}}
 const PIDX=new Map();
 Q.forEach(q=>q.P.forEach(p=>{p.p0=p.p;p.d0=p.d;p.q=q;PIDX.set(p.id,p);const o=OV[p.id];if(o&&isFinite(o.p)){p.p=o.p;p.d=o.d;p.ov=true}}));
+/* oma tooted: karjäärile, mille hinnakirjas sobivat toodet pole, saab lisada oma hinnaga toote (jääb brauserisse, võti "kown") */
+let OWN=[];try{OWN=JSON.parse(localStorage.getItem("kown")||"[]")||[]}catch(e){OWN=[]}
+function ownSave(){try{localStorage.setItem("kown",JSON.stringify(OWN))}catch(e){}}
+const ownName=(gi,f)=>String(G[gi]||"").split(" / ")[0]+(f?" "+f:"");
+function ownMk(o){const q=Q.find(x=>x.id===o.q);if(!q||G[o.g]==null||PIDX.has(o.id))return null;
+ const p={g:o.g,t:ownName(o.g,o.fr),fr:o.fr||"",nf:normFr(o.fr||""),p:o.p,d:o.d,s:"",n:"Oma hind, sisestatud käsitsi (karjääri hinnakirjas seda toodet ei olnud).",o:"",la:o.la||"",lam:laMax(o.la||""),las:o.la?"oma sisestus":"",pe:o.pe||"",pes:o.pe?"oma sisestus":"",id:o.id,k:null,p0:null,d0:null,ov:true,own:true,q};
+ q.P.push(p);PIDX.set(p.id,p);return p}
+OWN=OWN.filter(o=>o&&isFinite(o.p)&&ownMk(o));
 const ageM=d=>{if(!d)return null;const m=d.match(/^(\d{4})-(\d{2})/);if(!m)return null;const n=new Date();return (n.getFullYear()-m[1])*12+(n.getMonth()+1-m[2])};
 /* 2 = hinnakiri üle 12 kuu vana, 1 = hinnakirjal pole kuupäeva, 0 = värske */
 const stale=p=>p.p==null?0:p.ov?0:!p.d?1:ageM(p.d)>=STALE_M?2:0;
 const oldMark=p=>stale(p)===2?` <span class="old" title="Hinnakiri ${fmtDate(p.d)} on üle ${STALE_M} kuu vana">⚠</span>`:"";
-function ageTag(p){if(p.p==null)return"";if(p.ov)return` <span class="pill on" title="Algne: ${p.p0!=null?eur(p.p0)+" €/t":"hind päringul"}${p.d0?" ("+fmtDate(p.d0)+")":""}">${p.p0==null?"oma hind":"muudetud käsitsi"} ${fmtDate(p.d)}</span>`;
+function ageTag(p){if(p.p==null)return"";if(p.ov)return` <span class="pill on" title="Algne: ${p.own?"hinnakirjas toodet polnud":p.p0!=null?eur(p.p0)+" €/t":"hind päringul"}${p.d0?" ("+fmtDate(p.d0)+")":""}">${p.p0==null?"oma hind":"muudetud käsitsi"} ${fmtDate(p.d)}</span>`;
  const s=stale(p);return s===2?` <span class="pill warn">hinnakiri ${fmtDate(p.d)}, ${ageM(p.d)} kuud vana</span>`:s===1?` <span class="tag2">(kuupäevata hinnakiri, kontrollitud ${fmtDate(p.k)})</span>`:` <span class="tag2">(${fmtDate(p.d)})</span>`}
 function ovSave(){try{localStorage.setItem("khind",JSON.stringify(OV))}catch(e){}}
-function ovSet(id,val){const p=PIDX.get(id);if(!p)return;if(val==null){delete OV[id];p.p=p.p0;p.d=p.d0;p.ov=false}else{OV[id]={p:val,d:TODAY};p.p=val;p.d=TODAY;p.ov=true}ovSave();PRES=null;ovBar();
+function ovSet(id,val){const p=PIDX.get(id);if(!p)return;
+ if(p.own){if(val==null){OWN=OWN.filter(x=>x.id!==id);const i=p.q.P.indexOf(p);if(i>=0)p.q.P.splice(i,1);PIDX.delete(id)}else{const o=OWN.find(x=>x.id===id);p.p=val;p.d=TODAY;if(o){o.p=val;o.d=TODAY}}ownSave();return ovAfter()}
+ if(val==null){delete OV[id];p.p=p.p0;p.d=p.d0;p.ov=false}else{OV[id]={p:val,d:TODAY};p.p=val;p.d=TODAY;p.ov=true}ovSave();ovAfter()}
+function ovAfter(){PRES=null;ovBar();
  if(MODE==="proj")pjRun();else run();
  try{if(QPOPID!=null){const q=Q.find(x=>x.id===QPOPID);if(q)qShow(qInfo(q))}}catch(e){}}
-function ovBar(){const n=Object.keys(OV).filter(id=>PIDX.has(+id)).length,b=$("ovbar");if(!b)return;
- b.innerHTML=n?`<span>Käsitsi muudetud hindu: <b>${n}</b></span><button type="button" class="linkbtn" id="ovList">Vaata</button><button type="button" class="linkbtn" id="ovExp">Ekspordi</button><button type="button" class="linkbtn" id="ovClr">Taasta kõik algsed</button><span id="ovMsg"></span><div id="ovTbl" hidden></div>`:`<span>Hinda saad ise parandada või lisada ka „hind päringul“ toodetele: vajuta ✎ toote real, „+ Lisa oma hind“ või karjääri infokaardil. Muudatus jääb sellesse brauserisse.</span>`;
+function ownAdd(q,gi,val){const f=$("fr").value,lv=CRUSH.includes(gi)?+$("la").value:0,pe=SANDG.includes(gi)?$("pesu").value:"";
+ let id=9000001;while(PIDX.has(id)||OWN.some(x=>x.id===id))id++;
+ const o={id,q:q.id,g:gi,fr:f,la:lv?"LA"+lv:"",pe,p:val,d:TODAY};OWN.push(o);ownSave();ownMk(o);ovAfter()}
+function ownEdit(el,q,gi,back){back=back||render;
+ el.innerHTML=`<span>${esc(ownName(gi,$("fr").value))} <span class="tag2">(uus toode)</span></span><span class="pedit"><input type="text" inputmode="decimal" placeholder="€/t" aria-label="Hind €/t ilma KM-ta"><button type="button" class="xbtn" data-a="ok">Salvesta</button><button type="button" class="xbtn" data-a="no">Tühista</button></span>`;
+ const inp=el.querySelector("input");inp.focus();
+ const ok=()=>{const v=parseFloat(inp.value.replace(",","."));if(!(v>0&&v<1000)){inp.style.borderColor="var(--accent)";return}ownAdd(q,gi,Math.round(v*100)/100)};
+ inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ok()}else if(e.key==="Escape")back()};
+ el.querySelector('[data-a="ok"]').onclick=ok;el.querySelector('[data-a="no"]').onclick=()=>back()}
+/* tabeli rea alla avanev hinnasisestus: hinnakirja „päringul“ tooted või uus oma toode */
+function priceRow(tr,q,m){const nx=tr.nextElementSibling;if(nx&&nx.classList.contains("npedit")){nx.remove();return}
+ const gi=+$("grp").value.slice(1),er=document.createElement("tr");er.className="npedit";
+ er.innerHTML=`<td colspan="${tr.children.length}"><ul class="plist">${m.length?m.map(p=>`<li><span>${esc(p.t)}</span><b>päringul<button type="button" class="xbtn pe" data-pid2="${p.id}" aria-label="Lisa hind">✎</button></b></li>`).join(""):"<li></li>"}</ul><span class="hint">${m.length?"Sisesta müüjalt saadud hind":"Selle karjääri hinnakirjas seda toodet pole. Sisesta müüjalt või loa omanikult saadud hind"} €/t ilma KM-ta (karjääris laaditult). Hind jääb sellesse brauserisse ja arvutus kasutab seda kohe.</span></td>`;
+ er.onclick=e=>e.stopPropagation();tr.after(er);
+ er.querySelectorAll("[data-pid2]").forEach(k=>k.onclick=()=>ovEdit(k.closest("li"),+k.dataset.pid2));
+ if(m.length===1)ovEdit(er.querySelector("li"),m[0].id);else if(!m.length)ownEdit(er.querySelector("li"),q,gi)}
+function ovBar(){const ovIds=Object.keys(OV).filter(id=>PIDX.has(+id)),n=ovIds.length+OWN.length,b=$("ovbar");if(!b)return;
+ b.innerHTML=n?`<span>Käsitsi muudetud või lisatud hindu: <b>${n}</b></span><button type="button" class="linkbtn" id="ovList">Vaata</button><button type="button" class="linkbtn" id="ovExp">Ekspordi</button><button type="button" class="linkbtn" id="ovClr">Taasta kõik algsed</button><span id="ovMsg"></span><div id="ovTbl" hidden></div>`:`<span>Hinda saad ise parandada või lisada toodetele, millel hind puudub: vajuta ✎ toote real, „+ Lisa oma hind“ / „+ oma hind“ või karjääri infokaardil. Muudatus jääb sellesse brauserisse.</span>`;
  if(!n)return;
- $("ovList").onclick=()=>{const t=$("ovTbl");t.hidden=!t.hidden;if(!t.hidden)t.innerHTML=`<table><tbody>${Object.keys(OV).filter(id=>PIDX.has(+id)).map(id=>{const p=PIDX.get(+id);return`<tr><td>${esc(p.q.nimi)}<br><span class="tag2">${esc(p.t)}</span></td><td class="km">${p.p0!=null?eur(p.p0):"–"} → <b>${eur(p.p)}</b> €/t<br><span class="tag2">${fmtDate(p.d)}</span></td><td><button type="button" class="xbtn" data-ovr="${id}" title="Taasta algne">↺</button></td></tr>`}).join("")}</tbody></table>`;
+ $("ovList").onclick=()=>{const t=$("ovTbl");t.hidden=!t.hidden;if(!t.hidden)t.innerHTML=`<table><tbody>${[...ovIds.map(id=>PIDX.get(+id)),...OWN.map(o=>PIDX.get(o.id)).filter(Boolean)].map(p=>`<tr><td>${esc(p.q.nimi)}<br><span class="tag2">${esc(p.t)}${p.own?" · uus toode":""}</span></td><td class="km">${p.p0!=null?eur(p.p0):"–"} → <b>${eur(p.p)}</b> €/t<br><span class="tag2">${fmtDate(p.d)}</span></td><td><button type="button" class="xbtn" data-ovr="${p.id}" title="${p.own?"Eemalda":"Taasta algne"}">↺</button></td></tr>`).join("")}</tbody></table>`;
   t.querySelectorAll("[data-ovr]").forEach(x=>x.onclick=()=>ovSet(+x.dataset.ovr,null))};
- $("ovClr").onclick=()=>{Object.keys(OV).forEach(id=>{const p=PIDX.get(+id);if(p){p.p=p.p0;p.d=p.d0;p.ov=false}});OV={};ovSave();PRES=null;ovBar();run()};
- $("ovExp").onclick=async()=>{const rows=Object.keys(OV).filter(id=>PIDX.has(+id)).map(id=>{const p=PIDX.get(+id);return{toode_id:+id,karjaar:p.q.nimi,toode:p.t,vana_hind:p.p0,uus_hind:p.p,kuupaev:p.d}});
+ $("ovClr").onclick=()=>{Object.keys(OV).forEach(id=>{const p=PIDX.get(+id);if(p){p.p=p.p0;p.d=p.d0;p.ov=false}});OV={};ovSave();
+  OWN.forEach(o=>{const p=PIDX.get(o.id);if(p){const i=p.q.P.indexOf(p);if(i>=0)p.q.P.splice(i,1);PIDX.delete(o.id)}});OWN=[];ownSave();ovAfter()};
+ $("ovExp").onclick=async()=>{const rows=ovIds.map(id=>{const p=PIDX.get(+id);return{toode_id:+id,karjaar:p.q.nimi,toode:p.t,vana_hind:p.p0,uus_hind:p.p,kuupaev:p.d}});
+  OWN.forEach(o=>{const p=PIDX.get(o.id);if(p)rows.push({toode_id:null,uus_toode:true,karjaar_id:p.q.id,karjaar:p.q.nimi,tootegrupp:G[o.g],toode:p.t,fraktsioon:o.fr||"",la_klass:o.la||"",pesu:o.pe||"",vana_hind:null,uus_hind:p.p,kuupaev:p.d})});
   const txt=JSON.stringify(rows,null,1);
   try{const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
    if(dl){try{await dl.save({filename:"hinnamuudatused.json",data:txt});$("ovMsg").textContent="Salvestatud."}catch(e){}return}}catch(e){}
   try{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="hinnamuudatused.json";document.body.appendChild(a);a.click();a.remove();$("ovMsg").textContent="Laaditud alla: hinnamuudatused.json"}catch(e){$("ovMsg").textContent="Eksport ei õnnestunud."}}}
 function ovEdit(li,id){const p=PIDX.get(id);if(!p)return;
- li.innerHTML=`<span>${esc(p.t)}</span><span class="pedit"><input type="text" inputmode="decimal" value="${p.p!=null?String(p.p).replace(".",","):""}" aria-label="Uus hind €/t" placeholder="€/t"><button type="button" class="xbtn" data-a="ok">Salvesta</button>${p.ov?`<button type="button" class="xbtn" data-a="rst">Taasta algne</button>`:""}<button type="button" class="xbtn" data-a="no">Tühista</button></span>`;
+ li.innerHTML=`<span>${esc(p.t)}</span><span class="pedit"><input type="text" inputmode="decimal" value="${p.p!=null?String(p.p).replace(".",","):""}" aria-label="Uus hind €/t" placeholder="€/t"><button type="button" class="xbtn" data-a="ok">Salvesta</button>${p.ov?`<button type="button" class="xbtn" data-a="rst">${p.own?"Eemalda":"Taasta algne"}</button>`:""}<button type="button" class="xbtn" data-a="no">Tühista</button></span>`;
  const inp=li.querySelector("input");inp.focus();inp.select();
  const ok=()=>{const v=parseFloat(inp.value.replace(",","."));if(!(v>0&&v<1000)){inp.style.borderColor="var(--accent)";return}ovSet(id,Math.round(v*100)/100)};
  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ok()}else if(e.key==="Escape")render()};
@@ -166,7 +195,7 @@ function run(){
      const m=matching(q);const priced=m.filter(p=>p.p!=null);
      if(priced.length){const best=priced.reduce((a,b)=>a.p<=b.p?a:b);res.push({q,km,haul,rt,best,m,price:best.p,total:best.p+haul})}
      else if(m.length) noPrice.push({q,km,haul,rt,m,kind:"päringul"});
-     else if($("nodata").checked&&!q.P.length&&q.liik!=="Allmaakaevandus"&&q.liik!=="Merekarjäär"&&q.mat.some(x=>GMAT[+v.slice(1)].includes(x))) noPrice.push({q,km,haul,rt,m:[],kind:"puudub"});
+     else if($("nodata").checked&&!q.P.some(p=>!p.own)&&q.liik!=="Allmaakaevandus"&&q.liik!=="Merekarjäär"&&q.mat.some(x=>GMAT[+v.slice(1)].includes(x))) noPrice.push({q,km,haul,rt,m:[],kind:"puudub"});
    } else { const mm=v.slice(2); if(q.mat.includes(mm)) noPrice.push({q,km,haul,rt,m:[],kind:"puudub"}) }
  }
  if(sortBy==="dist"){noPrice.forEach(x=>res.push({q:x.q,km:x.km,haul:x.haul,rt:x.rt,best:x.m[0]||stub(x.q),m:x.m,price:null,total:null,np:x.kind}));noPrice=[]}
@@ -220,29 +249,29 @@ function render(){
   ${qty?`<div class="hint">Vedu ${big(qty)} t ≈ <b>${big(qty*r.haul)} €</b> ilma KM-ta. Materjali hinna küsi müüjalt${r.q.riik==="LV"&&r.np==="päringul"?" (LVM Vidzeme +371 29335178)":""}.</div>`:""}`:`<div class="cost"><div><span>Materjal</span><b>${eur(r.price)} €/t</b></div><div><span>Vedu</span><b>${eur(r.haul)} €/t</b></div><div class="tot"><span>Kokku</span><b>${eur(r.total)} €/t</b></div></div>
   ${qty?`<div class="hint">${big(qty)} t × ${eur(r.total)} €/t ≈ <b>${big(qty*r.total)} €</b> (materjal ${big(qty*r.price)} € + vedu ${big(qty*r.haul)} €, ilma KM-ta)</div>`:""}`}
   ${window.v2Best?v2Best(r,qty):""}
-  <ul class="plist">${r.m.length?"":`<li><span>${esc(r.best.t)}</span><b>hind puudub</b></li>`}${r.m.map(p=>`<li><span>${esc(p.t)} ${badges(p)}${ageTag(p)}</span><b>${p.p!=null?eur(p.p)+" €/t":"päringul"}<button type="button" class="xbtn pe" data-pid="${p.id}" title="Muuda hinda" aria-label="Muuda hinda">✎</button></b></li>`).join("")}</ul>
+  <ul class="plist">${r.m.length?"":`<li><span>${esc(r.best.t)}</span><b>hind puudub${$("grp").value.startsWith("g")?`<button type="button" class="xbtn pe" data-own="${q.id}" title="Lisa oma hind" aria-label="Lisa oma hind">✎</button>`:""}</b></li>`}${r.m.map(p=>`<li><span>${esc(p.t)} ${badges(p)}${ageTag(p)}</span><b>${p.p!=null?eur(p.p)+" €/t":"päringul"}<button type="button" class="xbtn pe" data-pid="${p.id}" title="Muuda hinda" aria-label="Muuda hinda">✎</button></b></li>`).join("")}</ul>
   ${r.price!=null&&stale(r.best)===2?`<p class="hint stalew">⚠ Selle karjääri hinnakiri on ${ageM(r.best.d)} kuud vana (${fmtDate(r.best.d)}). Küsi müüjalt kehtiv hind ja paranda see siin nupuga ✎.</p>`:""}
   ${r.best.la?`<div class="src">LA allikas: ${esc(r.best.las)}</div>`:""}${r.best.pe?`<div class="src">Pesemine: ${esc(r.best.pes)}</div>`:""}
-  ${q.riik==="LV"?`<p class="hint lvnote">Läti karjäär, Eesti piirist ${fmtKm(q.bkm)} km. Käibemaks Lätis 21%.</p>`:""}<dl><dt>Müüja</dt><dd>${esc(r.best.o)}</dd><dt>Loa omanik / kaevandaja</dt><dd>${esc(q.kaev||"–")}</dd><dt>${q.riik==="LV"?"Kaevandamislimiit kehtib":"Luba kehtib"}</dt><dd>${fmtDate(q.kuni)}</dd><dt>Koordinaadid</dt><dd class="mono" id="bc">${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}</dd></dl>
+  ${q.riik==="LV"?`<p class="hint lvnote">Läti karjäär, Eesti piirist ${fmtKm(q.bkm)} km. Käibemaks Lätis 21%.</p>`:""}<dl><dt>Müüja</dt><dd>${esc(r.best.o||"–")}</dd><dt>Loa omanik / kaevandaja</dt><dd>${esc(q.kaev||"–")}</dd><dt>${q.riik==="LV"?"Kaevandamislimiit kehtib":"Luba kehtib"}</dt><dd>${fmtDate(q.kuni)}</dd><dt>Koordinaadid</dt><dd class="mono" id="bc">${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}</dd></dl>
   ${r.best.n?`<div class="src">Märkus: ${esc(r.best.n)}</div>`:""}
-  <div class="src">Allikas: <a href="${esc(r.best.s.split(" ")[0])}" target="_blank" rel="noopener">${esc(r.best.s)}</a></div>
+  ${r.best.own?`<div class="src">Allikas: oma hind, sisestatud ${fmtDate(r.best.d)}</div>`:`<div class="src">Allikas: <a href="${esc(r.best.s.split(" ")[0])}" target="_blank" rel="noopener">${esc(r.best.s)}</a></div>`}
   <div class="actions"><a class="btn" href="${dir}" target="_blank" rel="noopener">Teekond Google Mapsis</a><button class="btn ghost" type="button" id="cp">Kopeeri koordinaadid</button></div></div>
   <div class="tbl"><table><thead><tr><th></th><th>Karjäär</th><th class="km">tee km</th><th class="km">€/t</th><th class="km">Kokku €/t</th>${window.zCo2?`<th class="km" title="Veo heide kg CO₂e tonni kohta">CO₂ kg/t</th>`:""}</tr></thead><tbody>
-  ${res.map((x,i)=>`<tr data-i="${i}" class="${i===sel?"sel":""}"><td class="n">${i+1}</td><td>${esc(x.q.nimi)}<br><span class="tag2">${esc(x.best.t)}</span> ${badges(x.best)}</td><td class="km">${x.g||x.rt.net?fmtKm(x.road):"~"+fmtKm(x.road)}${x.rt.fer.length?`<br><span class="tag2 fer">praam</span>`:""}</td><td class="pr">${x.price==null?"päringul":eur(x.price)+oldMark(x.best)}${x.best&&x.best.ov?`<br><span class="tag2 own">${x.best.p0==null?"oma hind":"muudetud"}</span>`:""}</td><td class="km">${x.total==null?"vedu "+eur(x.haul):eur(x.total)}</td>${window.zCo2?`<td class="km co2c">${n1(zCo2(x))}</td>`:""}</tr>`).join("")}
+  ${res.map((x,i)=>`<tr data-i="${i}" class="${i===sel?"sel":""}"><td class="n">${i+1}</td><td>${esc(x.q.nimi)}<br><span class="tag2">${esc(x.best.t)}</span> ${badges(x.best)}</td><td class="km">${x.g||x.rt.net?fmtKm(x.road):"~"+fmtKm(x.road)}${x.rt.fer.length?`<br><span class="tag2 fer">praam</span>`:""}</td><td class="pr">${x.price==null?(x.np==="puudub"?"puudub":"päringul")+($("grp").value.startsWith("g")?`<br><button type="button" class="xbtn pe addp" data-rpi="${i}">+ oma hind</button>`:""):eur(x.price)+oldMark(x.best)}${x.best&&x.best.ov?`<br><span class="tag2 own">${x.best.p0==null?"oma hind":"muudetud"}</span>`:""}</td><td class="km">${x.total==null?"vedu "+eur(x.haul):eur(x.total)}</td>${window.zCo2?`<td class="km co2c">${n1(zCo2(x))}</td>`:""}</tr>`).join("")}
   </tbody></table></div>`+(window.v2After?v2After():"");
  } else if($("grp").value.startsWith("g")) h+=`<p class="empty">Selle toote ja fraktsiooniga hinnaga karjääri ei leitud. Vali „Kõik fraktsioonid" või lülita sisse „Näita ka hinnata karjääre".</p>`;
  if(noPrice.length){
   h+=`<h3 class="sub">${$("grp").value.startsWith("g")?"Lähimad ilma avaliku hinnata":"Lähimad karjäärid (hinnaandmed puuduvad)"}</h3>
   <div class="tbl"><table><thead><tr><th>Karjäär</th><th>Andmed</th><th class="km">km</th><th class="km">vedu €/t</th></tr></thead><tbody>
-  ${noPrice.map(x=>`<tr class="np"><td>${esc(x.q.nimi)}<br><span class="tag2">${esc(x.q.kaev||"")}</span></td><td>${x.kind==="päringul"?"toode olemas, hind päringul"+(x.q.riik==="LV"?" (LVM)":"")+`<br><button type="button" class="xbtn pe addp" data-npi="${noPrice.indexOf(x)}">+ Lisa oma hind</button>`:"ainult registri maavara: "+esc(x.q.mat.join(", "))}</td><td class="km">${fmtKm(x.km)}${x.rt.fer.length?`<br><span class="tag2 fer">praam</span>`:""}</td><td class="km">${eur(x.haul)}</td></tr>`).join("")}
+  ${noPrice.map(x=>`<tr class="np"><td>${esc(x.q.nimi)}<br><span class="tag2">${esc(x.q.kaev||"")}</span></td><td>${x.kind==="päringul"?"toode olemas, hind päringul"+(x.q.riik==="LV"?" (LVM)":"")+`<br><button type="button" class="xbtn pe addp" data-npi="${noPrice.indexOf(x)}">+ Lisa oma hind</button>`:"ainult registri maavara: "+esc(x.q.mat.join(", "))+($("grp").value.startsWith("g")?`<br><button type="button" class="xbtn pe addp" data-npi="${noPrice.indexOf(x)}">+ Lisa oma hind</button>`:"")}</td><td class="km">${fmtKm(x.km)}${x.rt.fer.length?`<br><span class="tag2 fer">praam</span>`:""}</td><td class="km">${eur(x.haul)}</td></tr>`).join("")}
   </tbody></table></div>`;
  }
  o.innerHTML=h;if(window.v2Bind)v2Bind(o);
  o.querySelectorAll("[data-pid]").forEach(b=>b.onclick=()=>ovEdit(b.closest("li"),+b.dataset.pid));
- /* „hind päringul“: oma hinna lisamine otse tabelist */
- o.querySelectorAll("[data-npi]").forEach(b=>b.onclick=()=>{const x=noPrice[+b.dataset.npi];if(!x)return;const tr=b.closest("tr");if(tr.nextElementSibling&&tr.nextElementSibling.classList.contains("npedit")){tr.nextElementSibling.remove();return}
-  const er=document.createElement("tr");er.className="npedit";er.innerHTML=`<td colspan="4"><ul class="plist">${x.m.map(p=>`<li><span>${esc(p.t)}</span><b>päringul<button type="button" class="xbtn pe" data-pid2="${p.id}" aria-label="Lisa hind">✎</button></b></li>`).join("")}</ul><span class="hint">Sisesta müüjalt saadud hind €/t ilma KM-ta (karjääris laaditult). Hind jääb sellesse brauserisse ja arvutus kasutab seda kohe.</span></td>`;
-  tr.after(er);er.querySelectorAll("[data-pid2]").forEach(k=>k.onclick=()=>ovEdit(k.closest("li"),+k.dataset.pid2));if(x.m.length===1)ovEdit(er.querySelector("li"),x.m[0].id)});
+ /* hinnata tooted: oma hinna lisamine otse tabelist */
+ o.querySelectorAll("[data-npi]").forEach(b=>b.onclick=e=>{e.stopPropagation();const x=noPrice[+b.dataset.npi];if(x)priceRow(b.closest("tr"),x.q,x.m)});
+ o.querySelectorAll("[data-rpi]").forEach(b=>b.onclick=e=>{e.stopPropagation();const x=res[+b.dataset.rpi];if(x)priceRow(b.closest("tr"),x.q,x.m)});
+ o.querySelectorAll("[data-own]").forEach(b=>b.onclick=()=>{const q=Q.find(z=>z.id===+b.dataset.own);if(q)ownEdit(b.closest("li"),q,+$("grp").value.slice(1))});
  o.querySelectorAll("tbody tr[data-i]").forEach(tr=>tr.onclick=()=>{sel=+tr.dataset.i;render();draw()});
  const cp=$("cp");if(cp)cp.onclick=()=>{const t=$("bc").textContent;const ok=()=>{cp.textContent="Kopeeritud";setTimeout(()=>cp.textContent="Kopeeri koordinaadid",1500)};
   const fb=()=>{const r=document.createRange();r.selectNodeContents($("bc"));const s=getSelection();s.removeAllRanges();s.addRange(r)};
@@ -320,10 +349,12 @@ function openQInfo(q){
   QSHEET.classList.remove("on");
   const ms=map.getSize();QPOP.options.maxWidth=Math.min(360,ms.x-64);QPOP.options.minWidth=Math.min(250,QPOP.options.maxWidth);QPOP.options.maxHeight=Math.max(180,Math.min(380,ms.y-110));
   QPOP.setLatLng([q.lat,q.lon]).setContent(qInfo(q)).openOn(map)}
-/* infokaardil: hinna muutmine ja oma hinna lisamine („hind päringul“ toodetele) */
+/* infokaardil: hinna muutmine ja oma hinna lisamine (ka karjäärile, mille hinnakirjas toodet pole) */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-qown]");if(!b)return;e.preventDefault();e.stopPropagation();
+ const q=Q.find(z=>z.id===+b.dataset.qown);if(!q)return;const box=b.parentNode;box.classList.add("pedit2");ownEdit(box,q,+$("grp").value.slice(1),()=>qShow(qInfo(q)))},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-qpe]");if(!b)return;e.preventDefault();e.stopPropagation();
  const id=+b.dataset.qpe,p=PIDX.get(id);if(!p)return;const td=b.closest("td");td.style.whiteSpace="normal";
- td.innerHTML=`<span class="pedit"><input type="text" inputmode="decimal" value="${p.p!=null?String(p.p).replace(".",","):""}" placeholder="€/t" aria-label="Hind €/t ilma KM-ta"><button type="button" class="xbtn" data-a="ok">Salvesta</button>${p.ov?`<button type="button" class="xbtn" data-a="rst">Taasta algne</button>`:""}<button type="button" class="xbtn" data-a="no">Tühista</button></span>`;
+ td.innerHTML=`<span class="pedit"><input type="text" inputmode="decimal" value="${p.p!=null?String(p.p).replace(".",","):""}" placeholder="€/t" aria-label="Hind €/t ilma KM-ta"><button type="button" class="xbtn" data-a="ok">Salvesta</button>${p.ov?`<button type="button" class="xbtn" data-a="rst">${p.own?"Eemalda":"Taasta algne"}</button>`:""}<button type="button" class="xbtn" data-a="no">Tühista</button></span>`;
  const inp=td.querySelector("input");inp.focus();inp.select();
  const ok=()=>{const v=parseFloat(inp.value.replace(",","."));if(!(v>0&&v<1000)){inp.style.borderColor="var(--accent)";return}ovSet(id,Math.round(v*100)/100)};
  const back=()=>qShow(qInfo(p.q));
@@ -391,7 +422,7 @@ function qInfo(q){
     h+=`<div class="qsec"><div class="qlab">Tooted ja hinnad (${P.length})</div><table class="qp"><tbody>`+P.map(p=>`<tr${mset.has(p)?' class="on"':""}><td>${esc(p.t)}${p.fr&&!String(p.t).includes(p.fr)?" "+esc(p.fr):""}${p.la?`<br><span class="tag2">${esc(p.la)}${p.pe?" · "+esc(p.pe):""}</span>`:p.pe?`<br><span class="tag2">${esc(p.pe)}</span>`:""}</td><td class="km" data-qtd="${p.id}">${p.p!=null?eur(p.p)+" €/t"+oldMark(p):"päringul"}<button type="button" class="xbtn pe" data-qpe="${p.id}" title="${p.p!=null?"Muuda hinda":"Lisa oma hind"}" aria-label="${p.p!=null?"Muuda hinda":"Lisa oma hind"}">✎</button>${p.d?`<br><span class="tag2">${p.ov?(p.p0==null?"oma hind ":"muudetud "):""}${fmtDate(p.d)}</span>`:""}</td></tr>`).join("")+`</tbody></table>`;
     const ops=[...new Set(P.map(p=>p.o).filter(Boolean))];if(ops.length)h+=`<div class="tag2">Müüja: ${ops.map(esc).join(", ")}</div>`;
     h+=`</div>`}
-  else h+=`<div class="qsec tag2">Hinnakirja andmeid pole – hind tuleb küsida loa omanikult.</div>`;
+  else h+=`<div class="qsec tag2">Hinnakirja andmeid pole – hind tuleb küsida loa omanikult.${MODE!=="proj"&&$("grp").value.startsWith("g")?`<div class="qown"><button type="button" class="xbtn pe addp" data-qown="${q.id}">+ Lisa oma hind: ${esc(ownName(+$("grp").value.slice(1),$("fr").value))}</button></div>`:""}</div>`;
   /* lingid */
   const srcs=[...new Set(q.P.map(p=>p.s).filter(s=>s&&/^https?:/.test(s)))].slice(0,3);
   const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
@@ -646,7 +677,7 @@ function pjRender(){
 /* ---------- eksport ---------- */
 function pjData(){return PRES.rows.map(r=>{const p=r.pick;return{loik:r.s.nimi,nr:r.li+1,mat:matName(r.L),h:pf(r.L.h,0),w:pf(r.L.w,0),Lm:Math.round(segLen(r.s).Lm*10)/10,rho:pf(r.L.rho,0),k:pf(r.L.k,1),m3:r.m3,t:r.t,
  q:p?(r.alloc&&r.alloc.length>1?r.alloc.map(x=>x.c.q.nimi+" "+Math.round(x.t)+" t").join(" + "):p.q.nimi):"hinnaga toodet ei leitud",o:p?(r.alloc&&r.alloc.length>1?[...new Set(r.alloc.map(x=>x.c.best.o))].join(", "):p.best.o):"",toode:p?p.best.t:"",km:p?p.rt.road:null,praam:p?p.rt.fer.map(x=>x.nimi).join(" + "):"",hind:p?p.price:null,vedu:p?p.haul:null,
- alt:p?r.sorted.filter(c=>c!==p).slice(0,3).map(c=>`${c.q.nimi} ${eur(c.total)} €/t`).join("; "):"",src:p?String(p.best.s||"").split(" ")[0]:"",qq:p?p.q:null,hk:p?(p.best.ov?"muudetud käsitsi "+fmtDate(p.best.d):p.best.d?fmtDate(p.best.d)+(stale(p.best)===2?" (üle 12 kuu vana)":""):"kuupäevata, kontrollitud "+fmtDate(p.best.k)):""}})}
+ alt:p?r.sorted.filter(c=>c!==p).slice(0,3).map(c=>`${c.q.nimi} ${eur(c.total)} €/t`).join("; "):"",src:p?String(p.best.s||"").split(" ")[0]:"",qq:p?p.q:null,hk:p?(p.best.ov?(p.best.own?"oma hind ":"muudetud käsitsi ")+fmtDate(p.best.d):p.best.d?fmtDate(p.best.d)+(stale(p.best)===2?" (üle 12 kuu vana)":""):"kuupäevata, kontrollitud "+fmtDate(p.best.k)):""}})}
 const PJOPEN=new Set();
 function pjAltList(r){
  const top=r.sorted.slice(0,8);if(r.pick&&!top.includes(r.pick))top.push(r.pick);
