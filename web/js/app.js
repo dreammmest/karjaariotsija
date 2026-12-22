@@ -252,6 +252,7 @@ function render(){
  o.querySelectorAll("[data-rpi]").forEach(b=>b.onclick=e=>{e.stopPropagation();const x=res[+b.dataset.rpi];if(x)priceRow(b.closest("tr"),x.q,x.m)});
  o.querySelectorAll("[data-own]").forEach(b=>b.onclick=()=>{const q=Q.find(z=>z.id===+b.dataset.own);if(q)ownEdit(b.closest("li"),q,+$("grp").value.slice(1))});
  o.querySelectorAll("tbody tr[data-i]").forEach(tr=>tr.onclick=()=>{sel=+tr.dataset.i;render();draw()});
+ o.querySelectorAll(".vvaru").forEach(d=>d.addEventListener("toggle",()=>{VOPEN=d.open}));
  const cp=$("cp");if(cp)cp.onclick=()=>{const t=$("bc").textContent;const ok=()=>{cp.textContent="Kopeeritud";setTimeout(()=>cp.textContent="Kopeeri koordinaadid",1500)};
   const fb=()=>{const r=document.createRange();r.selectNodeContents($("bc"));const s=getSelection();s.removeAllRanges();s.addRange(r)};
   try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}};
@@ -359,16 +360,18 @@ function qVaru(q,g){const V=VARU[q.id];if(!V)return null;const cl=g==null||g==="
  if(me){const c=vCap(me);if(c>0){const all=V.reduce((S,e)=>S+(e[10]?e[4]:0),0);free+=vT(me,Math.max(0,c-all))}else cap=false}
  return{kj,m5,free:cap?free:null,E}}
 function curG(){const v=$("grp").value;return v&&v[0]==="g"?+v.slice(1):null}
-function varuLine(q,qty){const V=qVaru(q,curG());if(!V){return VARU[q.id]||q.riik!=="EE"?"":`<p class="hint">Maavaravaru andmed registris puuduvad.</p>`}
+let VOPEN=false;
+const varuBox=(sum,body)=>`<details class="vinfo vvaru"${VOPEN?" open":""}><summary>${sum}</summary><div class="vbody">${body}</div></details>`;
+function varuLine(q,qty){const V=qVaru(q,curG());if(!V){return VARU[q.id]||q.riik!=="EE"?"":varuBox("Maavaravaru",`Maavaravaru andmed registris puuduvad.`)}
  const w=qty>V.kj?` <span class="pill warn">kogus ületab varu</span>`:V.free!=null&&qty>V.free?` <span class="pill warn">üle ühe aasta vaba mahu</span>`:"";
  const cls=[...new Set(V.E.map(e=>VCLS(e[0])))].join(", ");
- return `<p class="hint">Maavaravaru (register ${VARUSEIS}): kaevandatav ${cls} ~${vNum(V.kj)} t${V.free!=null?` · vaba aastamaht ~${vNum(V.free)} t/a`:""}${V.m5>0?` · viimase 5 a keskmine kaevandamine ~${vNum(V.m5)} t/a`:""}${w}</p>`}
+ return varuBox(`Maavaravaru${w}`,`<ul><li>Kaevandatav ${cls}: <b>~${vNum(V.kj)} t</b></li>${V.free!=null?`<li>Vaba aastamaht: ~${vNum(V.free)} t/a</li>`:""}${V.m5>0?`<li>Viimase 5 a keskmine kaevandamine: ~${vNum(V.m5)} t/a</li>`:""}</ul><p class="vnote">Maavarade register, seis ${VARUSEIS}. Kaevandatav jääkvaru maa sees, mitte laoseis.</p>`)}
 function varuSec(q){const V=VARU[q.id];
  if(!V||!V.length)return q.riik==="EE"?`<div class="qsec tag2">Maavaravaru andmed registris puuduvad (luba ei kehti või andmeid pole).</div>`:"";
  const me=V.find(e=>e[10]&&vCap(e)>0),mu=me&&(me[1]==="tuh.t"?"tuh t":"tuh m³");
- return `<div class="qsec"><div class="qlab">Maavaravaru · register ${VARUSEIS}</div><table class="qp"><tbody>`+V.map(e=>{const u=e[1]==="tuh.t"?"tuh t":"tuh m³",av=vAv(e),c=e[10]?0:vCap(e);
+ return `<div class="qsec"><details class="vinfo qvaru"><summary>Maavaravaru</summary><div class="vbody"><div class="qlab">Register ${VARUSEIS}</div><table class="qp"><tbody>`+V.map(e=>{const u=e[1]==="tuh.t"?"tuh t":"tuh m³",av=vAv(e),c=e[10]?0:vCap(e);
   return `<tr><td>${esc(e[0])}<br><span class="tag2">kaevandatud 5 a keskm. ${vN1(e[4])} ${u}/a${c>0?` · ${e[6]>0?"max":"loa"} aastamäär ${vN1(c)} ${u}/a`:""}${e[8]>0&&av>0?` · ammendub ~${e[8]}`:""}</span></td><td class="km">${vN1(av)} ${u}<br><span class="tag2">≈ ${vNum(vT(e,av))} t</span></td></tr>`}).join("")+
-  `</tbody></table>${me?`<div class="tag2">Mäeeraldise ${me[6]>0?"maksimaalne":"loa"} aastamäär ${vN1(vCap(me))} ${mu}/a (kõik kasutusalad kokku).</div>`:""}<div class="tag2">Kaevandatav jääkvaru maa sees, mitte laoseis. Tonnid on hinnang mahukaalu järgi (liiv 1,7, kruus 1,9, lubja- ja dolokivi 2,5 t/m³).</div></div>`}
+  `</tbody></table>${me?`<div class="tag2">Mäeeraldise ${me[6]>0?"maksimaalne":"loa"} aastamäär ${vN1(vCap(me))} ${mu}/a (kõik kasutusalad kokku).</div>`:""}<div class="tag2">Kaevandatav jääkvaru maa sees, mitte laoseis. Tonnid on hinnang mahukaalu järgi (liiv 1,7, kruus 1,9, lubja- ja dolokivi 2,5 t/m³).</div></div></details></div>`}
 function qInfo(q){
   const row=(k,v)=>v==null||v===""?"":`<tr><th>${k}</th><td>${v}</td></tr>`;
   const [Nn,E]=LE.toLest(q.lat,q.lon);
@@ -475,7 +478,9 @@ new ResizeObserver(()=>map.invalidateSize()).observe($("map"));
 $("frm").addEventListener("submit",e=>{e.preventDefault();$("ex").hidden=true;AUTOFIT=true;run()});
 $("grp").addEventListener("change",()=>{fillFr();attrUI();run()});
 ["fr","valid","nodata","la","pesu","lv"].forEach(id=>$(id).addEventListener("change",run));
-["qty","rate","load"].forEach(id=>$(id).addEventListener("input",()=>{if(target)run()}));
+["qty","rate"].forEach(id=>$(id).addEventListener("input",()=>{if(target)run()}));
+/* veoki koorem on veograafiku seadetes ja kehtib mõlemas režiimis */
+$("load").addEventListener("input",()=>{if(PJ){PJ.load=$("load").value;pjSave()}if(MODE==="proj")pjSchedule();else if(target)run()});
 $("coord").addEventListener("input",()=>$("ex").hidden=true);
 $("sCost").onclick=()=>{sortBy="cost";setSort();run()};$("sDist").onclick=()=>{sortBy="dist";setSort();run()};
 if(restore()){$("ex").hidden=true}else{$("grp").value="g4";fillFr();$("fr").value="0/32";$("coord").value="59.18000, 25.17000"}
@@ -558,7 +563,6 @@ function pjPanel(){
   <label class="f"><span class="lbl">Projekti nimi</span><input type="text" id="pName" value="${esc(PJ.nimi||"")}" placeholder="nt Tartu mnt kergliiklustee"></label>
   <div class="two">
    <label class="f"><span class="lbl">Veokulu €/t·km</span><input type="text" id="pRate" inputmode="decimal" value="${esc(PJ.rate)}"></label>
-   <label class="f"><span class="lbl">Veoki koorem (t)</span><input type="text" id="pLoad" inputmode="decimal" value="${esc(PJ.load)}"></label>
   </div>
   <div>
    <label class="f"><span class="lbl">Karjääri valik</span><select id="pOpt"><option value="seg"${PJ.opt==="seg"?" selected":""}>Odavaim iga lõigu jaoks</option><option value="one"${PJ.opt==="one"?" selected":""}>Üks karjäär iga materjali kohta</option><option value="cap"${PJ.opt==="cap"?" selected":""}>Mahtude järgi jaotatud (varud ja aastamäär)</option></select></label>
@@ -802,7 +806,7 @@ function pjBind(){
  P.addEventListener("focusin",e=>{if(e.target.classList.contains("pc"))LASTC=e.target});
  P.addEventListener("input",e=>{const t=e.target;
   if(t.id==="pName"){PJ.nimi=t.value;pjSave();return}
-  if(t.id==="pRate"||t.id==="pLoad"){PJ[t.id.slice(1).toLowerCase()]=t.value;pjSchedule();return}
+  if(t.id==="pRate"){PJ[t.id.slice(1).toLowerCase()]=t.value;pjSchedule();return}
   if(t.dataset&&t.dataset.pj){PJ[t.dataset.pj]=t.value;pjSchedule();return}
   if(t.id==="pImpTxt")return;
   const sEl=t.closest(".pseg");if(!sEl||!t.dataset.k||t.tagName==="SELECT")return;const s=findSeg(sEl.dataset.s);
@@ -839,7 +843,7 @@ function setMode(m){MODE=m;try{localStorage.setItem("kmode",m)}catch(e){}
  $("oLegend").hidden=m==="proj";$("pres").hidden=m!=="proj";$("pLegend").hidden=m!=="proj";
  if(window.pmMode)pmMode(m);
  if(m==="proj"){if(!PRES)pjRun();else draw()}else run()}
-pjLoad();pjPanel();pjBind();
+pjLoad();PJ.load=$("load").value;pjPanel();pjBind();
 $("mOne").onclick=()=>setMode("one");$("mProj").onclick=()=>setMode("proj");
 try{if(localStorage.getItem("kmode")==="proj")setMode("proj")}catch(e){}
 

@@ -21,7 +21,17 @@
 <div class="grid">
   <section class="panel">
     <div class="mode seg" role="group" aria-label="Režiim"><button type="button" id="mOne" aria-pressed="true">Üks punkt</button><button type="button" id="mProj" aria-pressed="false">Projekt (lõigud ja kihid)</button></div>
-    <details class="s2box" id="s2box"></details>
+    <details class="s2box" id="s2box"><summary>Veograafiku seaded</summary><div class="form s2f">
+      <div class="two">
+        <label class="f"><span class="lbl">Veoki koorem (t)</span><input type="text" id="load" inputmode="decimal" value="25"></label>
+        <label class="f"><span class="lbl">Veokeid</span><input type="text" inputmode="decimal" data-s2="N" value="1"></label>
+      </div>
+      <div class="two">
+        <label class="f"><span class="lbl">Tööpäev, h</span><input type="text" inputmode="decimal" data-s2="H" value="10"></label>
+        <label class="f"><span class="lbl">Laadimine + mahalaadimine, min</span><input type="text" inputmode="decimal" data-s2="T0" value="25"></label>
+      </div>
+      <div class="row"><button type="button" class="linkbtn" id="s2Reset">Taasta vaikeväärtused</button></div>
+    </div></details>
     <form class="form" id="frm" autocomplete="off">
       <div class="two">
         <label class="f"><span class="lbl">Toode</span><select id="grp"></select></label>
@@ -37,9 +47,6 @@
       <div class="two">
         <label class="f"><span class="lbl">Kogus (t)</span><input type="text" id="qty" inputmode="decimal" value="500"></label>
         <label class="f"><span class="lbl">Veokulu €/t·km</span><input type="text" id="rate" inputmode="decimal" value="0.20"></label>
-      </div>
-      <div class="two">
-        <label class="f"><span class="lbl">Veoki koorem (t)</span><input type="text" id="load" inputmode="decimal" value="25"></label>
       </div>
       <details class="vinfo"><summary>Kuidas veokulu arvutatakse?</summary>
         <div class="vbody">

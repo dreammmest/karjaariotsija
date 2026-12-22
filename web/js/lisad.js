@@ -9,17 +9,12 @@ const S2D={H:10,T0:25,N:1};
 let S2=Object.assign({},S2D);
 try{const o=JSON.parse(localStorage.getItem("k1set")||"null");if(o)Object.keys(S2D).forEach(k=>{if(isFinite(o[k]))S2[k]=+o[k]})}catch(e){}
 function s2Save(){try{localStorage.setItem("k1set",JSON.stringify(S2))}catch(e){}}
-function s2Panel(){
- const f=(k,l)=>`<label class="f"><span class="lbl">${l}</span><input type="text" inputmode="decimal" data-s2="${k}" value="${nf(S2[k])}"></label>`;
- return`<summary>Veograafiku seaded</summary><div class="form s2f">
-  <div class="two">${f("H","Tööpäev, h")}${f("T0","Laadimine + mahalaadimine, min")}</div>
-  <div class="two">${f("N","Veokeid")}</div>
-  <div class="row"><button type="button" class="linkbtn" id="s2Reset">Taasta vaikeväärtused</button></div></div>`}
+/* väljad on index.html-is (kastis ka veoki koorem, id="load", mida kasutavad nii üks punkt kui projekt) */
 let s2T=null;
-function s2Bind(){const b=$("s2box");if(!b)return;b.innerHTML=s2Panel();
+function s2Bind(){const b=$("s2box");if(!b)return;b.querySelectorAll("[data-s2]").forEach(i=>{i.value=nf(S2[i.dataset.s2])});
  b.oninput=e=>{const k=e.target.dataset.s2;if(!k)return;const v=parseFloat(e.target.value.replace(",","."));if(!(v>=0))return;S2[k]=k==="N"?Math.max(1,Math.round(v)):v;s2Save();
   clearTimeout(s2T);s2T=setTimeout(()=>{if(MODE==="proj"){if(PRES)pjRender()}else render()},200)};
- b.onclick=e=>{if(e.target.id!=="s2Reset")return;S2=Object.assign({},S2D);s2Save();s2Bind();if(MODE==="proj"){if(PRES)pjRender()}else render()}}
+ b.onclick=e=>{if(e.target.id!=="s2Reset")return;S2=Object.assign({},S2D);s2Save();s2Bind();const L=$("load");if(L&&L.value!=="25"){L.value="25";L.dispatchEvent(new Event("input"))}else if(MODE==="proj"){if(PRES)pjRender()}else render()}}
 
 /* ---------- veograafik: ring = sõit sinna ja tagasi (praamiga koos ülesõiduajaga) + laadimine ---------- */
 function oneWayMin(rt,z){if(z&&z.g&&z.min)return z.min;if(rt.min!=null&&isFinite(rt.min))return rt.min;return (rt.drive||rt.road||0)/55*60+(rt.fmin||0)}

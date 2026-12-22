@@ -173,3 +173,7 @@ header .byline{margin:.4rem 0 0;font:600 .8rem var(--f-body);letter-spacing:.06e
 .vinfo .vbody{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.85rem;line-height:1.5;color:var(--muted)}
 .vinfo .vf{margin:0 0 6px;font-weight:600;color:var(--ink,#1c2421)}
 .vinfo ul{margin:0;padding-left:18px}.vinfo li{margin:2px 0}
+.best .vvaru{margin:8px 0 2px}
+.vinfo>summary .pill{margin-left:4px;font-weight:600}
+.vinfo .vnote{margin:6px 0 0;font-size:.78rem}
+.qvaru{margin:0}.qvaru .vbody{padding:8px 10px}.qvaru .qp{margin:4px 0}
