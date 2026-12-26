@@ -533,7 +533,7 @@ function layerHTML(s,L,i,Lm){
    <label><span>Puiste t/m³</span><input type="text" inputmode="decimal" data-k="rho" value="${esc(L.rho)}"></label>
    <label><span>Tihendus</span><input type="text" inputmode="decimal" data-k="k" value="${esc(L.k)}"></label>
   </div></div>`}
-function segHint(s,Lm){return`${Lm?`Arvutuspikkus ${big(Lm)} m${pf(s.len,null)?"":" (algus–lõpp linnulennult, täpsusta vajadusel)"}.`:"Sisesta pikkus või lõpp-punkt."} Klõps kaardil täidab viimati valitud koordinaadivälja.`}
+function segHint(s,Lm){return`${Lm?`Arvutuspikkus ${big(Lm)} m${pf(s.len,null)?"":" (algus–lõpp linnulennult, täpsusta vajadusel)"}.`:"Sisesta pikkus või lõpp-punkt."} Klõps kaardil täidab viimati valitud koordinaadivälja, klõps lõigu otspunktil eemaldab selle.`}
 function segRefresh(sEl,s){const {a,b,auto,Lm}=segLen(s);
  sEl.querySelector(".perrc").innerHTML=s.a&&a&&a.err?`<span class="perr">Algus: ${esc(a.err)}</span>`:s.b&&b&&b.err?`<span class="perr">Lõpp: ${esc(b.err)}</span>`:"";
  sEl.querySelector(".phint").textContent=segHint(s,Lm);
@@ -780,9 +780,13 @@ function drawProj(){
  pjGeom().forEach(g=>{
   if(g.b){L.polyline([g.a,g.b],{renderer:R,color:HL,weight:11,opacity:.9,lineCap:"round",interactive:false}).addTo(gRes);
    L.polyline([g.a,g.b],{renderer:R,color:SC,weight:7,opacity:1,lineCap:"round",interactive:false}).addTo(gRes)}
-  [g.a,g.b].forEach(pt=>pt&&L.circleMarker(pt,{renderer:R,radius:5.5,color:HL,weight:2,fillColor:SC,fillOpacity:1,interactive:false}).addTo(gRes));
   const mid=g.b?[(g.a[0]+g.b[0])/2,(g.a[1]+g.b[1])/2]:g.a;
   L.marker(mid,{interactive:false,icon:L.divIcon({className:"mseg",html:esc(g.s.nimi),iconSize:null,iconAnchor:[-10,10]})}).addTo(gRes)});
+ /* lõigu otspunktid: klõps eemaldab punkti ja järgmine kaardiklõps paneb selle uude kohta */
+ PJ.segs.forEach(s=>[["a",s.a],["b",s.b]].forEach(([k,v])=>{if(!v)return;const p=parseCoord(normalize(v));if(!p||p.err)return;
+  L.circleMarker([p.lat,p.lon],{renderer:R,radius:6.5,color:HL,weight:2,fillColor:SC,fillOpacity:1,bubblingMouseEvents:false})
+   .bindTooltip(`${esc(s.nimi)}: ${k==="a"?"algus":"lõpp"}<br><span class="tag2">klõpsa, et eemaldada</span>`,{direction:"top",offset:[0,-6]})
+   .on("click",e=>{L.DomEvent.stop(e);segPtClear(s,k)}).addTo(gRes)}));
  used.forEach(id=>{const q=Q.find(z=>z.id===id);const ms=PRES.rows.filter(x=>x.pick&&PK(x).some(c=>c.q.id===id));
   L.circleMarker([q.lat,q.lon],{renderer:R,radius:r+4,color:pan,weight:2,fillColor:acc,fillOpacity:1}).bindTooltip(`${esc(q.nimi)}<br>${[...new Set(ms.map(x=>matName(x.L)))].map(esc).join("<br>")}<br>${big(ms.reduce((S,x)=>S+(x.alloc?x.alloc.filter(a=>a.c.q.id===id).reduce((s2,a)=>s2+a.t,0):x.t),0))} t`,{direction:"top",offset:[0,-6]}).addTo(gRes)});
 }
@@ -790,6 +794,10 @@ function drawProj(){
 function pjFit(){const pts=[];pjGeom().forEach(g=>{pts.push(g.a);if(g.b)pts.push(g.b)});
  if(PRES)PRES.rows.forEach(x=>x.pick&&pts.push([x.pick.q.lat,x.pick.q.lon]));
  if(pts.length)map.fitBounds(L.latLngBounds(pts).pad(.2),{maxZoom:13})}
+function segPtClear(s,k){s[k]="";
+ const sEl=document.querySelector(`#psegs .pseg[data-s="${s.id}"]`);
+ if(sEl){const inp=sEl.querySelector(`[data-k="${k}"]`);if(inp){inp.value="";LASTC=inp}segRefresh(sEl,s)}
+ pjSave();draw();pjSchedule()}
 function pjMapClick(ll){
  const v=ll.lat.toFixed(5)+", "+ll.lng.toFixed(5);
  let el=LASTC&&document.body.contains(LASTC)?LASTC:null;
