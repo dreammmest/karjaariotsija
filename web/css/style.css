@@ -177,3 +177,7 @@ header .byline{margin:.4rem 0 0;font:600 .8rem var(--f-body);letter-spacing:.06e
 .vinfo>summary .pill{margin-left:4px;font-weight:600}
 .vinfo .vnote{margin:6px 0 0;font-size:.78rem}
 .qvaru{margin:0}.qvaru .vbody{padding:8px 10px}.qvaru .qp{margin:4px 0}
+footer .fby{margin:0 0 8px}
+footer .fnote .vbody{font-size:.78rem;line-height:1.55}
+footer .fnote li{margin:4px 0}
+footer .fnote b{color:var(--ink,#1c2421);font-weight:600}
