@@ -8,11 +8,11 @@
 .v2det{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
 .v2det>summary{cursor:pointer;font:700 1.02rem var(--f-display);letter-spacing:.02em;padding:2px 0}
 .tag2.split{color:var(--accent)}
-/* hinnakaart */
+/* distantsikaart */
 .pmleg{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:flex-start;font-size:.78rem;color:var(--muted);padding:6px 18px 8px}
 .pmleg .pmt{flex:1 1 100%}.pmleg b{color:var(--ink)}
 .pmscale{display:block;flex:0 1 380px;min-width:0}
 .pmscale i{display:block;height:12px;border-radius:3px}
 .pmticks{display:flex;justify-content:space-between;margin-top:3px;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
-.pmv{align-self:flex-start;white-space:nowrap}
+.pmv{flex:1 1 220px;min-width:0;line-height:1.4}
 #pmBtn:disabled{opacity:.45;cursor:not-allowed}

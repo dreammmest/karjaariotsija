@@ -424,7 +424,7 @@ function draw(){
   const T=[target.lat,target.lon];
   const FC=sat?"#7fd3ff":css("--ferry")||"#1f6fb2";
   const rl=(z,st)=>z.rt.path.forEach(s=>L.polyline(s.p,s.f?{renderer:R,color:FC,weight:Math.max(2,st.weight),opacity:Math.max(.7,st.opacity),dashArray:"7 6",interactive:false}:Object.assign({renderer:R,interactive:false},st)).addTo(gRes));
-  /* hinnakaardi erksal taustal: teekond tume heleda äärega, parimatel punktidel valge rõngas */
+  /* distantsikaardi värvilisel taustal: teekond tume heleda äärega, parimatel punktidel valge rõngas */
   const PM=!!(window.pmOn&&pmOn()),RC=PM?"#17211d":acc;
   res.forEach((z,i)=>{if(i!==sel)rl(z,{color:RC,weight:PM?1.5:1.2,opacity:PM?.6:.45})});
   res.forEach((z,i)=>{const m=L.circleMarker([z.q.lat,z.q.lon],{renderer:R,radius:i===sel?r+5:r+2.5,color:PM?"#fff":pan,weight:i===sel?(PM?3:2.5):(PM?2:1),fillColor:acc,fillOpacity:1});
