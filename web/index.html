@@ -21,6 +21,7 @@
 <div class="grid">
   <section class="panel">
     <div class="mode seg" role="group" aria-label="Režiim"><button type="button" id="mOne" aria-pressed="true">Üks punkt</button><button type="button" id="mProj" aria-pressed="false">Projekt (lõigud ja kihid)</button></div>
+    <details class="s2box" id="svList" hidden><summary>Salvestatud (<span id="svCnt">0</span>)</summary><ul class="svul" id="svItems"></ul><p class="hint" id="svMsg" role="status"></p></details>
     <details class="s2box" id="s2box"><summary>Veograafiku seaded</summary><div class="form s2f">
       <div class="two">
         <label class="f"><span class="lbl">Veoki koorem (t)</span><input type="text" id="load" inputmode="decimal" value="25"></label>
@@ -65,13 +66,17 @@
         <label class="chk"><input type="checkbox" id="nodata"> Näita ka hinnata karjääre</label>
         <label class="chk"><input type="checkbox" id="lv" checked> Ka Läti karjäärid (kuni 50 km piirist)</label>
       </div>
-      <div class="row">
+      <div class="row frow">
         <button class="btn" type="submit">Leia karjäär</button>
+        <button type="button" class="btn ghost" data-sv="save">Salvesta</button>
+        <button type="button" class="btn ghost" data-sv="share">Jaga linki</button>
         <span class="example" id="ex">Näidis: Kose ümbrus</span>
       </div>
     </form>
+    <div class="svnote" id="svNote" role="status" hidden></div>
     <div id="out"></div>
     <div id="proj" hidden></div>
+    <div class="lpbar" id="lpbar" hidden></div>
     <div id="ovbar"></div>
   </section>
   <section class="panel mapp">
@@ -99,6 +104,7 @@
         <li><b>Kaugus</b> arvutatakse mööda teid karjääri ala keskpunktini; viimane lõik karjääri väravani on hinnanguline. Lingiga „Teekond Google Mapsis“ saad teekonda vaadata Google Mapsis.</li>
         <li><b>Veograafik</b> (koormad, ring, veokipäevad) ja <b>mahtude järgi jaotus</b> (registri kaevandatav varu ja loa aastamäär, minimaalse kuluga voo algoritm) on lisatud 1.0-le 2.0 prototüübist.</li>
         <li><b>Distantsikaart</b> näitab iga koha kaugust mööda teid lähima karjäärini, kus valitud toode on olemas (ka siis, kui hind on päringul), umbes 2 km täpsusega. Saartel on praamilõigu pikkus kaugusele juurde arvestatud. Värviastmed on valitud nii, et iga värv katab umbes sama suure ala, seega loe täpset kaugust skaalalt või kursoriga.</li>
+        <li><b>Salvestatud otsingud ja projektid</b> jäävad ainult sellesse brauserisse. Jagamislink sisaldab otsingu või projekti sisendit, karjäärid ja hinnad arvutatakse lingi avamisel uuesti. Käsitsi sisestatud hinnad lähevad lingiga kaasa ainult siis, kui selle lingi tegemisel ise valid.</li>
         <li>Teedevõrk, rannajoon ja piirid: © OpenStreetMapi kaastöötajad (ODbL).</li>
       </ul>
     </div>

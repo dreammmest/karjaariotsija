@@ -16,3 +16,19 @@
 .pmticks{display:flex;justify-content:space-between;margin-top:2px;font-size:.6rem;line-height:1.3;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
 .pmv{flex:1 1 220px;min-width:0;line-height:1.4}
 #pmBtn:disabled{opacity:.45;cursor:not-allowed}
+/* salvestatud objektid ja jagamislink */
+.svul{list-style:none;margin:6px 0 2px;padding:0;display:grid;max-height:50vh;overflow:auto}
+.svul li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:4px 0}
+.svo{flex:1;min-width:0;display:grid;gap:1px;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-radius:6px;padding:6px 4px;cursor:pointer}
+.svo b{font-weight:600;overflow-wrap:anywhere}.svo:hover b{color:var(--accent)}.svul .xbtn{padding:9px 10px}
+#svMsg{margin:4px 0 2px}#svMsg:empty{display:none}
+.svbox{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;background:var(--bg);padding:10px 12px;display:grid;gap:8px;min-width:0}
+.svl{display:flex;gap:8px;min-width:0}.svl input[type=text]{flex:1;min-width:0;background:var(--panel)}.svl .btn{flex:none}
+.pbest .svbox{max-width:640px}
+.svnote{position:relative;margin-top:16px;padding:10px 38px 10px 12px;border-radius:8px;background:var(--accent-soft);font-size:.86rem;line-height:1.45;display:flex;flex-wrap:wrap;gap:4px 14px;scroll-margin-top:12px}
+#pres .svnote{margin:0 0 16px}.svnote>span{flex:1 1 100%}.svnote .linkbtn{color:var(--ink);font-weight:600;padding:4px 0}
+.svx{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;background:transparent;color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.lpbar{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.lpbar b{color:var(--ink)}.lpbar+#ovbar{margin-top:12px}
+#out,#pres{scroll-margin-top:12px}
+@media (max-width:480px){.frow .btn{flex:1 1 40%}.frow .btn[type=submit]{flex:1 1 100%}}

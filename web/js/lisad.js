@@ -8,7 +8,7 @@ const nf=v=>String(v).replace(".",",");
 const S2D={H:10,T0:25,N:1};
 let S2=Object.assign({},S2D);
 try{const o=JSON.parse(localStorage.getItem("k1set")||"null");if(o)Object.keys(S2D).forEach(k=>{if(isFinite(o[k]))S2[k]=+o[k]})}catch(e){}
-function s2Save(){try{localStorage.setItem("k1set",JSON.stringify(S2))}catch(e){}}
+function s2Save(){try{localStorage.setItem("k1set",JSON.stringify(S2))}catch(e){}if(window.svStale)svStale()}
 /* väljad on index.html-is (kastis ka veoki koorem, id="load", mida kasutavad nii üks punkt kui projekt) */
 let s2T=null;
 function s2Bind(){const b=$("s2box");if(!b)return;b.querySelectorAll("[data-s2]").forEach(i=>{i.value=nf(S2[i.dataset.s2])});

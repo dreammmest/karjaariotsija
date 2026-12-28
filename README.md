@@ -14,7 +14,7 @@ projekt.py            Python: projekt lõikude ja kihtidega -> kogused, karjää
 muuda_hind.py         Python: hindade parandamine ja ajalugu
 varud/                maavarade registri eksport ja import (tabel varu)
 api/main.py           Python backend (FastAPI): /api/otsi, /api/projekt, /api/projekt/xlsx
-web/                  veebilehe lähtefailid (index.html, css/, js/app.js, data/geo.json)
+web/                  veebilehe lähtefailid (index.html, css/, js/, data/geo.json)
 build/build.py        ehitus: andmebaas + lähtefailid -> dist/site (GitHub Pages) ja üksikfailid
 .github/workflows/    GitHub Actions: iga muudatuse järel test + ehitus + avaldamine
 render.yaml           Pythoni API tasuta Render.com teenusena
@@ -32,6 +32,16 @@ python muuda_hind.py --impordi hinnamuudatused.json   # veebilehel parandatud/li
 pip install -r api/requirements.txt
 uvicorn api.main:app --reload               # API: http://127.0.0.1:8000/docs
 ```
+
+## Salvestamine ja jagamislink
+
+Otsingu või projekti saab veebilehel nimega salvestada (ainult kasutaja enda brauserisse) ja lingina jagada. Link sisaldab sisendit aadressi #-osas, mida brauser serverile ei saada; karjäärid ja hinnad arvutatakse avamisel uuesti. Käsitsi sisestatud hinnad lähevad kaasa ainult saatja valikul. Kood: `web/js/salvestus.js`.
+
+```
+https://dreammmest.github.io/karjaariotsija/#koht=58.38000,26.72000&toode=paekillustik&fr=16/32&kogus=850
+```
+
+Otsingu parameetrid: `koht` (laius,pikkus), `toode`, `fr`, `kogus` (t), `la`, `pesu` (pestud või pesemata), `vedu` (€/t·km), `koorem` (t), `jarjestus=lahim`, `luba=koik`, `hinnata=1`, `lati=0`. Projekti link (`#projekt=…`) on pakitud kujul.
 
 ## Andmete seis
 
