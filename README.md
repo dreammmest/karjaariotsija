@@ -22,6 +22,8 @@ render.yaml           Pythoni API tasuta Render.com teenusena
 
 GitHub Actions käivitab iga muudatuse järel Pythoni: kontrollib arvutusi (`build/test_api.py`), ehitab andmebaasist veebilehe andmefailid (`build/build.py`) ja avaldab lehe. Veebileht arvutab teekonnad ise brauseris; kui GitHubi muutujas `KARJAAR_API_URL` on Pythoni serveri aadress, küsib leht hinnad ja järjestuse serverilt ning kasutab brauseri arvutust ainult siis, kui server ei vasta.
 
+Kitsal ekraanil (telefon ja püstine tahvel, kuni 900 px) on lehel kolm vaadet, mida vahetab alumine riba: otsing, tulemus ja kaart. Tabelite read laotakse seal kirjeteks, et ükski veerg ei jääks ekraanilt välja. Kood: `web/js/telefon.js` ja `web/css/lisad.css` lõpp.
+
 ## Kasutamine arvutis
 
 ```

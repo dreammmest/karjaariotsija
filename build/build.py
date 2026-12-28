@@ -44,7 +44,7 @@ def leht(mall, css_tag, scripts, local, mnote, artifact=False):
 
 
 def main():
-    mall, css, app, dk, lisad, salv = loe("index.html"), loe("css", "style.css") + loe("css", "lisad.css"), loe("js", "app.js"), loe("js", "distantsikaart.js"), loe("js", "lisad.js"), loe("js", "salvestus.js")
+    mall, css, app, dk, lisad, tel, salv = loe("index.html"), loe("css", "style.css") + loe("css", "lisad.css"), loe("js", "app.js"), loe("js", "distantsikaart.js"), loe("js", "lisad.js"), loe("js", "telefon.js"), loe("js", "salvestus.js")
     data, varu, seis, geo, datajs = andmed()
     net = open(NET, "rb").read()
     site = os.path.join(DIST, "site")
@@ -58,10 +58,10 @@ def main():
     open(os.path.join(site, "data", "teedevork.dat"), "wb").write(net)
     open(os.path.join(site, ".nojekyll"), "w").close()
     open(os.path.join(site, "index.html"), "w", encoding="utf-8").write(leht(
-        mall, '<link rel="stylesheet" href="css/style.css">\n<link rel="stylesheet" href="css/lisad.css">', '<script src="data/data.js"></script>\n<script src="js/app.js"></script>\n<script src="js/distantsikaart.js"></script>\n<script src="js/lisad.js"></script>\n<script src="js/salvestus.js"></script>',
+        mall, '<link rel="stylesheet" href="css/style.css">\n<link rel="stylesheet" href="css/lisad.css">', '<script src="data/data.js"></script>\n<script src="js/app.js"></script>\n<script src="js/distantsikaart.js"></script>\n<script src="js/lisad.js"></script>\n<script src="js/telefon.js"></script>\n<script src="js/salvestus.js"></script>',
         True, MNOTE_LOCAL))
     # üksikfailid
-    inline = f"<script>\n{datajs}const NETB64=\"{base64.b64encode(net).decode()}\";\n</script>\n<script>\n{app}</script>\n<script>\n{dk}</script>\n<script>\n{lisad}</script>\n<script>\n{salv}</script>"
+    inline = f"<script>\n{datajs}const NETB64=\"{base64.b64encode(net).decode()}\";\n</script>\n<script>\n{app}</script>\n<script>\n{dk}</script>\n<script>\n{lisad}</script>\n<script>\n{tel}</script>\n<script>\n{salv}</script>"
     open(os.path.join(DIST, "karjaariotsija.html"), "w", encoding="utf-8").write(
         leht(mall, f"<style>\n{css}</style>", inline, True, MNOTE_LOCAL))
     open(os.path.join(DIST, "karjaariotsija_artifact.html"), "w", encoding="utf-8").write(

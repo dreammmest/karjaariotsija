@@ -111,7 +111,8 @@ function pjGuard(nw){if(!PJ||pjEmpty(PJ))return null;const d=pjPack(PJ),k=JSON.s
  const t=new Date(),b=`${PJ.nimi||"Salvestamata projekt"} (koopia ${z2(t.getDate())}.${z2(t.getMonth()+1)} ${z2(t.getHours())}:${z2(t.getMinutes())}`;let n=b+")",i=2;
  while(SV.some(x=>x.m==="proj"&&x.n===n))n=`${b}, ${i++})`;
  return svPut("proj",n,d,true).ok?n:null}
-const svGo=e=>{try{e.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}catch(_){}};
+/* telefonis avaneb tulemuse vaade, arvutis keritakse tulemuseni; link=1: leht avati jagamislingiga */
+const svGo=(e,link)=>{if(window.tGo&&tGo(link))return;try{e.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}catch(_){}};
 function oneOpen(o){stSet(o);if(PJ.load!==$("load").value){PJ.load=$("load").value;PRES=null;pjSave()}attrUI();$("ex").hidden=true;AUTOFIT=true;lastKey="";if(MODE!=="one")setMode("one");else run()}
 function pjOpen(o){delete o.miss;PJ=o;PRES=null;LASTC=null;$("load").value=PJ.load;store();pjSave();pjPanel();setMode("proj");pjFit()}
 function svOpen(x){$("svNote").hidden=true;s2Own();
@@ -141,15 +142,15 @@ function svFlush(btn){const m=MODE==="proj"?"proj":"one";
  if(m==="proj"){if(pjTimer){clearTimeout(pjTimer);pjTimer=null;pjRun()}}
  else{const c=parseCoord(normalize($("coord").value));if(!c.err&&(!target||c.lat!==target.lat||c.lon!==target.lon)){$("ex").hidden=true;AUTOFIT=true;run()}}
  /* ümberarvutus joonistab tulemuse uuesti: võta sama nupp uuest vaatest */
- const b=btn.isConnected?btn:document.querySelector(`#pres [data-sv=${btn.dataset.sv}]`)||document.querySelector(`#proj [data-sv=${btn.dataset.sv}]`);
- b.closest(".row").after(SVB);return m}
+ const again=x=>document.querySelector(`${x} [data-sv=${btn.dataset.sv}]`),b=btn.isConnected?btn:m==="proj"?again("#pres")||again("#proj"):again("#out")||again("#frm");
+ b.closest(".row,.actions").after(SVB);return m}
 function svSave(btn){const m=svFlush(btn);
  const d=m==="one"?oneEnc(stGet()):pjPack(PJ);
  if(m==="one"&&!d){svSay("Sisesta enne objekti koordinaadid.",1);return}
  if(m==="proj"&&pjEmpty(PJ)){svSay("Sisesta enne vähemalt ühe lõigu algus.",1);return}
  const go=n=>{n=n.trim().slice(0,120);if(!n){let i=1;const b=m==="one"?"Objekt ":"Projekt ";while(SV.some(x=>x.m===m&&x.n===b+i))i++;n=b+i}
   if(m==="proj"&&PJ.nimi!==n){PJ.nimi=n;const p=$("pName");if(p)p.value=n;pjSave();if(PRES)pjRender();d.n=n}
-  if(!SVB.isConnected)(m==="proj"?$("pName").closest("label").nextElementSibling:btn.closest(".row")).after(SVB);
+  if(!SVB.isConnected)(m==="proj"?$("pName").closest("label").nextElementSibling:btn.closest(".row,.actions")).after(SVB);
   const r=svPut(m,n,d);SVCUR[m]=n;const old=r.ok&&r.old&&JSON.stringify(r.old.d)!==JSON.stringify(d)?r.old:null;
   svSay(r.ok?`„${esc(n)}“ on ${r.old?"uuendatud":"salvestatud"}. Leiad selle paneeli ülaosast „Salvestatud“ alt. Salvestus jääb ainult sellesse brauserisse, teise arvutisse saad selle viia lingiga.${old?' <button type="button" class="linkbtn" id="svOld">Taasta eelmine versioon</button>':""}`:"Salvestamine ei õnnestunud, sest brauser ei luba siin andmeid hoida. Kasuta „Jaga linki“ ja hoia link alles.",!r.ok);
   if(old)$("svOld").onclick=()=>{svLoad();const i=SV.findIndex(x=>x.m===m&&x.n===n);if(i>=0)SV.splice(i,1,old);else SV.unshift(old);svStore();svRender();svSay(`„${esc(n)}“ on salvestuste all jälle eelmisel kujul.`)}};
@@ -210,8 +211,8 @@ async function svHash(){const h=location.hash.slice(1);if(!/(^|&)(koht|projekt)=
   if(n){msg+=` <span id="lpNote">Kaasa tuli ${svPl(n,"saatja sisestatud hind","saatja sisestatud hinda")} (märge „hind lingist“). ${n===1?"See kehtib":"Need kehtivad"}, kuni lehe sulged.</span>`;
    acts.unshift([n===1?"Jäta hind alles":"Jäta hinnad alles",lpKeep],[n===1?"Eemalda hind":"Eemalda hinnad",lpDrop])}
   svNote(msg,acts);if(n)[0,1].forEach(i=>{const b=$("svNote").querySelector(`[data-nb="${i}"]`);if(b)b.dataset.lp="1"});
-  ovBar();svGo($("svNote"))}
- catch(e){console.warn("jagamislink",e);svNote("Linki ei õnnestunud avada. Võib-olla jäi see kopeerimisel poolikuks, küsi saatjalt uus link.")}}
+  ovBar();svGo($("svNote"),1)}
+ catch(e){console.warn("jagamislink",e);svNote("Linki ei õnnestunud avada. Võib-olla jäi see kopeerimisel poolikuks, küsi saatjalt uus link.");svGo($("svNote"),1)}}
 
 /* ---------- käivitus ---------- */
 (function svInit(){

@@ -20,7 +20,7 @@
 </header>
 <div class="grid">
   <section class="panel">
-    <div class="mode seg" role="group" aria-label="Režiim"><button type="button" id="mOne" aria-pressed="true">Üks punkt</button><button type="button" id="mProj" aria-pressed="false">Projekt (lõigud ja kihid)</button></div>
+    <div class="mode seg" role="group" aria-label="Režiim"><button type="button" id="mOne" aria-pressed="true">Üks punkt</button><button type="button" id="mProj" aria-pressed="false">Projekt<span class="mlong"> (lõigud ja kihid)</span></button></div>
     <details class="s2box" id="svList" hidden><summary>Salvestatud (<span id="svCnt">0</span>)</summary><ul class="svul" id="svItems"></ul><p class="hint" id="svMsg" role="status"></p></details>
     <details class="s2box" id="s2box"><summary>Veograafiku seaded</summary><div class="form s2f">
       <div class="two">
@@ -35,16 +35,17 @@
     </div></details>
     <form class="form" id="frm" autocomplete="off">
       <div class="two">
-        <label class="f"><span class="lbl">Toode</span><select id="grp"></select></label>
+        <label class="f fgrp"><span class="lbl">Toode</span><select id="grp"></select></label>
         <label class="f"><span class="lbl">Fraktsioon (mm)</span><select id="fr"></select></label>
       </div>
       <div class="two">
-        <label class="f" id="laBox"><span class="lbl">LA-klass (purunemiskindlus)</span><select id="la"><option value="0">Kõik (ka teadmata)</option><option value="25">LA ≤ 25</option><option value="30">LA ≤ 30</option><option value="35">LA ≤ 35</option><option value="40">LA ≤ 40</option><option value="50">LA ≤ 50</option></select></label>
+        <label class="f" id="laBox"><span class="lbl">LA-klass<span class="mlong"> (purunemiskindlus)</span></span><select id="la"><option value="0">Kõik (ka teadmata)</option><option value="25">LA ≤ 25</option><option value="30">LA ≤ 30</option><option value="35">LA ≤ 35</option><option value="40">LA ≤ 40</option><option value="50">LA ≤ 50</option></select></label>
         <label class="f" id="peBox"><span class="lbl">Pesemine</span><select id="pesu"><option value="">Kõik</option><option value="pestud">Ainult pestud</option><option value="pesemata">Ainult pesemata</option></select></label>
       </div>
-      <label class="f"><span class="lbl">Objekti koordinaadid</span>
-        <input type="text" id="coord" placeholder="59.18000, 25.17000" inputmode="decimal">
+      <div class="fcoord"><label class="f"><span class="lbl">Objekti koordinaadid</span>
+        <input type="text" id="coord" placeholder="59.18000, 25.17000" inputmode="decimal" enterkeyhint="search">
         <span class="parsed" id="parsed"></span></label>
+        <button type="button" class="linkbtn tonly tpick" data-go="kaart">Vali kaardil</button></div>
       <div class="two">
         <label class="f"><span class="lbl">Kogus (t)</span><input type="text" id="qty" inputmode="decimal" value="500"></label>
         <label class="f"><span class="lbl">Veokulu €/t·km</span><input type="text" id="rate" inputmode="decimal" value="0.20"></label>
@@ -73,6 +74,7 @@
         <span class="example" id="ex">Näidis: Kose ümbrus</span>
       </div>
     </form>
+    <div class="tctx" id="tCtx"></div>
     <div class="svnote" id="svNote" role="status" hidden></div>
     <div id="out"></div>
     <div id="proj" hidden></div>
@@ -111,5 +113,13 @@
   </details>
 </footer>
 </div>
+<nav class="tbar" id="tBar" aria-label="Vaated">
+  <button type="button" class="tstrip" id="tStrip" data-go="tulemus"></button>
+  <div class="ttabs">
+    <button type="button" data-go="otsing" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span id="tOts">Otsing</span></button>
+    <button type="button" data-go="tulemus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Tulemus</span></button>
+    <button type="button" data-go="kaart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.3 7-11.8a7 7 0 1 0-14 0c0 5.5 7 11.8 7 11.8z"/><circle cx="12" cy="9.7" r="2.4"/></svg><span>Kaart</span></button>
+  </div>
+</nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <!--SCRIPTS-->
