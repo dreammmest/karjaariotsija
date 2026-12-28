@@ -33,4 +33,10 @@ pip install -r api/requirements.txt
 uvicorn api.main:app --reload               # API: http://127.0.0.1:8000/docs
 ```
 
+## Andmete seis
+
+- Hinnad, fraktsioonid ja tooted: müüjate hinnakirjad kontrollitud 28.12.2026 (Läti LVM 09.11.2026). Muudatuste logi: `python muuda_hind.py --ajalugu`.
+- Load, omanikud, kehtivus ja maavaravarud: maavarade registri väljavõte 30.11.2026.
+- Asukohad: mäeeraldiste kaardikiht (seis 10.12.2024), uuematel lubadel taotluse või rendilepingu piir. Kus täpset piiri veel ei ole, on asukoht maardla järgi ligikaudne ja see on andmebaasis kirjas (tabel `karjaar`, veerg `markus`).
+
 Andmed: Maa- ja Ruumiameti maavarade register, LVĢMC (Läti), ettevõtete avalikud hinnakirjad, praamid.ee, veeteed.com, © OpenStreetMapi kaastöötajad (ODbL).

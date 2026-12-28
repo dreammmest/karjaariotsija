@@ -32,9 +32,9 @@ def data(db):
         P.setdefault(kid, []).append([GRUPID.index(grp), t, fr or "", hind, kp or "", S(src), N(mrk), O(op), la or "", N(las),
                                       pe or "", N(pes), tid, k or ""])
     Q = []
-    for r in c.execute("SELECT id, nimi, liik, lat, lon, loa_number, kaevandaja, luba_kuni, pindala_ha, riik, piirist_km, tsoon FROM karjaar ORDER BY id"):
+    for r in c.execute("SELECT id, nimi, liik, lat, lon, loa_number, kaevandaja, luba_kuni, pindala_ha, riik, piirist_km, tsoon, markus FROM karjaar ORDER BY id"):
         kid = r[0]
-        Q.append([kid, r[1], r[2], mat.get(kid, []), r[3], r[4], r[5], r[6], r[7], r[8], P.get(kid, []), r[9] or "EE", r[10], r[11] or "MA"])
+        Q.append([kid, r[1], r[2], mat.get(kid, []), r[3], r[4], r[5], r[6], r[7], r[8], P.get(kid, []), r[9] or "EE", r[10], r[11] or "MA"] + ([r[12]] if r[12] else []))
     F = [list(r) for r in c.execute("SELECT id, nimi, tsoon_a, sadam_a, lat_a, lon_a, tsoon_b, sadam_b, lat_b, lon_b, km, minutid, "
                                     "pilet_eur_km_ga, pileti_koosseis, allikas FROM praamiliin ORDER BY rowid")]
     return {"G": GRUPID, "S": S.v, "N": N.v, "O": O.v, "Q": Q, "F": F}

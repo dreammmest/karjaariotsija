@@ -1,7 +1,7 @@
 /* Layout: töölaud — vasakul sisend ja tulemused, paremal Eesti karjääride punktkaart; telefonis üksteise all */
 :root{
   --bg:#eef0ee; --panel:#ffffff; --ink:#1d2421; --muted:#5d6863; --line:#d5dbd7;
-  --dot:#8d9892; --ferry:#1f6fb2; --seg:#00c2e8; --dot-on:#3d4a44; --accent:#d9480f; --accent-ink:#ffffff; --accent-soft:#fde3d6;
+  --dot:#98a29d; --ferry:#0b2f8a; --ferry-halo:#ffffff; --seg:#00c2e8; --dot-on:#34414d; --accent:#14774a; --accent-ink:#ffffff; --accent-soft:#d6eee1; --pick:#0ea65c;
   --warn:#a3570b;
   --sea:#d6e4ea; --land:#fbfaf6; --land2:#e9e7e0; --coast:#2c4a5a; --border:#b3261e; --halo:#ffffff;
   --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
@@ -10,11 +10,11 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#151a18; --panel:#1e2522; --ink:#e6ebe8; --muted:#9aa6a0; --line:#323c37;
-  --dot:#6e7b75; --ferry:#5fb4ff; --seg:#2ee6ff; --dot-on:#c9d3ce; --accent:#ff7a3d; --accent-ink:#1a0d05; --accent-soft:#3d2316; --warn:#e0a35a;
+  --dot:#6e7b75; --ferry:#9fd0ff; --ferry-halo:#04101c; --seg:#2ee6ff; --dot-on:#cdd6dd; --accent:#41cf8c; --accent-ink:#05180e; --accent-soft:#15382a; --pick:#3fe39a; --warn:#e0a35a;
   --sea:#0f2230; --land:#1f2925; --land2:#18201d; --coast:#8fb3c4; --border:#ff6b5e; --halo:#0c1210; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#151a18; --panel:#1e2522; --ink:#e6ebe8; --muted:#9aa6a0; --line:#323c37;
-  --dot:#6e7b75; --ferry:#5fb4ff; --seg:#2ee6ff; --dot-on:#c9d3ce; --accent:#ff7a3d; --accent-ink:#1a0d05; --accent-soft:#3d2316; --warn:#e0a35a;
+  --dot:#6e7b75; --ferry:#9fd0ff; --ferry-halo:#04101c; --seg:#2ee6ff; --dot-on:#cdd6dd; --accent:#41cf8c; --accent-ink:#05180e; --accent-soft:#15382a; --pick:#3fe39a; --warn:#e0a35a;
   --sea:#0f2230; --land:#1f2925; --land2:#18201d; --coast:#8fb3c4; --border:#ff6b5e; --halo:#0c1210; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);
@@ -73,6 +73,14 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent-soft) 55%,transparen
 .maphead .lbl{align-self:center}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+/* legendi värvid järgivad kaardikihti: kontuurkaardil teema värvid, kaardi- ja satelliidikihil eredamad */
+.mapp{--m-pick:var(--pick);--m-ferry:var(--ferry);--m-dot:var(--dot);--m-on:var(--dot-on)}
+.mapp.sat{--m-pick:#0a8f4f;--m-ferry:#0b2f8a;--m-dot:#cfd8dc;--m-on:#ffe066}
+.mapp.aero{--m-pick:#2df598;--m-ferry:#62e4ff}
+.mapp.sat .legend i.pt{box-shadow:0 0 0 1px #1d2421}
+.legend .lf{color:var(--ink);font-weight:600}
+.legend i.fl{width:34px;height:5px;border-radius:0;vertical-align:2px;margin-right:6px;background:repeating-linear-gradient(90deg,var(--m-ferry) 0 10px,transparent 10px 14px)}
+.mapp.aero .legend i.fl{height:9px;background:repeating-linear-gradient(90deg,var(--m-ferry) 0 10px,transparent 10px 14px) 0 2px/100% 5px no-repeat #00121c;vertical-align:0}
 
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:.78rem;padding:5px 8px;border-radius:5px;max-width:240px;transform:translate(-50%,calc(-100% - 10px))}
 .mapfoot{padding:0 18px 14px;font-size:.8rem;color:var(--muted)}
@@ -134,7 +142,7 @@ td.pr{text-align:right;white-space:nowrap}
 .plh{display:flex;align-items:center;gap:8px}.pln{font-weight:600;font-size:.85rem}.plt{margin-left:auto;font:700 .95rem var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}
 .xbtn{background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--muted);cursor:pointer;font-size:.8rem;line-height:1;padding:6px 8px}.xbtn:hover{color:var(--ink);border-color:var(--ink)}
 .prow{margin-top:10px}.prow select{width:auto;padding:6px 9px;font-size:.85rem}
-.perr{color:var(--accent);font-size:.8rem}.pwarn{font-size:.82rem;color:var(--accent);display:grid;gap:3px}
+.perr{color:var(--warn);font-size:.8rem}.pwarn{font-size:.82rem;color:var(--warn);display:grid;gap:3px}
 .pcap{caption-side:top;text-align:left;font:700 .8rem var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:12px 0 6px}
 #proj textarea{font:.85rem var(--f-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px;width:100%}
 #pImp{margin-top:10px}
@@ -155,7 +163,7 @@ td.pr{text-align:right;white-space:nowrap}
 .altn{font-size:.68rem;color:var(--muted)}.altrow>td{padding:0 0 10px 14px!important;background:var(--bg)}
 .altbox{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:6px 10px;margin-top:4px}.altbox table{width:100%;border-collapse:collapse;font-size:.82rem}
 .altbox th{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:4px 6px}.altbox td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
-.altbox .altsel td{background:color-mix(in srgb,var(--accent) 8%,transparent)}.altbox .up{color:var(--accent)}.altbox .down{color:#2f8f4e}
+.altbox .altsel td{background:color-mix(in srgb,var(--accent) 8%,transparent)}.altbox .up{color:var(--warn)}.altbox .down{color:var(--accent)}
 .pres,#pout,#out{min-width:0;max-width:100%}.tbl{max-width:100%;position:relative}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .qpop .leaflet-popup-content-wrapper,.qpop .leaflet-popup-tip{background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.28)}.qpop .leaflet-popup-content{margin:12px 14px;font-size:13px;line-height:1.4;font-family:var(--f-body)}.qpop a.leaflet-popup-close-button{color:var(--muted)}.qi .qh{display:flex;flex-direction:column;gap:2px;margin:0 18px 8px 0}.qi .qh b{font-size:14.5px;font-family:var(--f-display)}.qt,.qp{width:100%;border-collapse:collapse}.qt th{text-align:left;font-weight:500;color:var(--muted);padding:2px 10px 2px 0;vertical-align:top;white-space:nowrap;font-size:12px}.qt td{padding:2px 0;vertical-align:top}.qsec{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.qlab{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}.qp td{padding:4px 0;border-bottom:1px solid var(--line);vertical-align:top}.qp td.km{text-align:right;white-space:nowrap;padding-left:10px}.qp tr:last-child td{border-bottom:0}.qp tr.on td{background:var(--accent-soft)}.qp tr.on td:first-child{box-shadow:inset 3px 0 0 var(--accent);padding-left:6px}.qlinks{margin-top:8px}.qpop .leaflet-popup-scrolled{border:0}

@@ -363,7 +363,7 @@ def arvuta(db, pr, loigud, a, voti=None, hoiatus=None):
     tooted = db.execute("""SELECT k.id, k.nimi, k.lat, k.lon, COALESCE(k.tsoon,'MA'), t.tootegrupp, t.toode, t.fraktsioon,
                                   t.hind_eur_t, t.operaator, t.la_klass, t.pesu, t.allikas, t.hind_kuupaev
                            FROM toode t JOIN karjaar k ON k.id = t.karjaar_id
-                           WHERE t.hind_eur_t IS NOT NULL AND k.luba_kuni >= ? AND (? = 0 OR k.riik = 'EE')""",
+                           WHERE t.hind_eur_t IS NOT NULL AND coalesce(k.luba_kuni,'9999-12-31') >= ? AND (? = 0 OR k.riik = 'EE')""",
                         (today, 1 if a.ilma_lati else 0)).fetchall()
     gi_of = {g: i for i, g in enumerate(GRUPID)}
 

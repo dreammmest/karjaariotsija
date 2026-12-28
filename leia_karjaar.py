@@ -428,7 +428,7 @@ def otsi(db, pr, toode, fr, lat, lon, la_max=None, pesu=None, veokulu=0.20, koor
     rows = db.execute("""SELECT k.nimi, k.lat, k.lon, t.toode, t.fraktsioon, t.hind_eur_t, t.operaator, t.allikas,
                                 t.la_klass, t.pesu, COALESCE(k.tsoon, 'MA'), t.hind_kuupaev
                          FROM toode t JOIN karjaar k ON k.id = t.karjaar_id
-                         WHERE t.tootegrupp = ? AND k.luba_kuni >= ? AND (? = 0 OR k.riik = 'EE')""", (toode, today, 1 if ilma_lati else 0)).fetchall()
+                         WHERE t.tootegrupp = ? AND coalesce(k.luba_kuni,'9999-12-31') >= ? AND (? = 0 OR k.riik = 'EE')""", (toode, today, 1 if ilma_lati else 0)).fetchall()
     parim = {}
     paringul = {}
     la_teadmata = set()

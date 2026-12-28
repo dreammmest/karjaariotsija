@@ -44,7 +44,7 @@ function pmUpdate(){
  if(!pmOn()){pmClear();pmLegend("");return}
  if(!NETD){pmLegend("Distantsikaart: teedevõrk laadib…");return}
  const v=$("grp").value,valid=$("valid").checked,lv=$("lv").checked,src=[];
- Q.forEach(q=>{if(valid&&q.kuni<TODAY)return;if(!lv&&q.riik==="LV")return;if(q.nn<0||!pmHas(q))return;src.push({n:q.nn,w:q.nd*ROADF*1000,q})});
+ Q.forEach(q=>{if(valid&&!live(q))return;if(!lv&&q.riik==="LV")return;if(q.nn<0||!pmHas(q))return;src.push({n:q.nn,w:q.nd*ROADF*1000,q})});
  if(!src.length){pmClear();pmLegend("Seda toodet pole üheski karjääris. Lülita sisse „Näita ka hinnata karjääre“ või muuda valikut.");return}
  const {dist,own}=netNearest(src),{lat0,lat1,lon0,lon1,y0,y1,NC,NRW,K}=PMB,M=pmMask(),iy=y=>(2*Math.atan(Math.exp(y))-Math.PI/2)*180/Math.PI;
  const V=new Float32Array(NC*NRW).fill(NaN),O=new Int32Array(NC*NRW).fill(-1),vals=[];

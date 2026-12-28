@@ -1,7 +1,7 @@
 /* lühikesed otsad teedevõrgust karjäärini/objektini ja tagavara-arvutus (linnulend): tee km ≈ 1,3 × linnulend */
 const ROADF=1.3;
 const G=DATA.G,S=DATA.S,N=DATA.N,O=DATA.O;
-const Q=DATA.Q.map(r=>({id:r[0],nimi:r[1],liik:r[2],mat:r[3],lat:r[4],lon:r[5],luba:r[6],kaev:r[7],kuni:r[8],ha:r[9],riik:r[11]||"EE",bkm:r[12],zn:r[13]||"MA",
+const Q=DATA.Q.map(r=>({id:r[0],nimi:r[1],liik:r[2],mat:r[3],lat:r[4],lon:r[5],luba:r[6],kaev:r[7],kuni:r[8],ha:r[9],riik:r[11]||"EE",bkm:r[12],zn:r[13]||"MA",mk:r[14]||"",
   P:r[10].map(p=>({g:p[0],t:p[1],fr:p[2],nf:normFr(p[2]),p:p[3],d:p[4],s:S[p[5]],n:N[p[6]],o:O[p[7]],la:p[8],lam:laMax(p[8]),las:N[p[9]],pe:p[10],pes:N[p[11]],id:p[12],k:p[13]}))}));
 function laMax(s){const m=(s||'').match(/(\d+)\D*$/);return m?+m[1]:null}
 const CRUSH=[4,5,6,7],SANDG=[0,1,7];
@@ -70,6 +70,8 @@ const num=(id,def)=>{const v=parseFloat(String($(id).value).replace(",","."));re
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const eur=v=>v==null?"–":v.toFixed(2).replace(".",",");
 const REGSRC=q=>q.riik==="LV"?"https://izraktenis.lvgmc.lv/atradnes LVĢMC maapõue infosüsteem (kehtiv kaevandamislimiit)":"https://xgis.maaamet.ee/ Maa- ja Ruumiameti maavarade register";
+/* kehtiv luba; killustikuplatsil ilma mäeeraldiseta (luba puudub) ei ole kuupäeva */
+const live=q=>!q.kuni||q.kuni>=TODAY;
 const stub=q=>({t:"Registri maavara: "+q.mat.join(", "),o:q.kaev||"–",s:REGSRC(q),n:"",la:"",pe:"",p:null});
 const fmtKm=k=>k<10?k.toFixed(1).replace(".",","):Math.round(k).toString();
 const fmtDate=s=>s?s.split("-").reverse().join("."):"";
@@ -105,7 +107,7 @@ function ownAdd(q,gi,val){const f=$("fr").value,lv=CRUSH.includes(gi)?+$("la").v
 function ownEdit(el,q,gi,back){back=back||render;
  el.innerHTML=`<span>${esc(ownName(gi,$("fr").value))} <span class="tag2">(uus toode)</span></span><span class="pedit"><input type="text" inputmode="decimal" placeholder="€/t" aria-label="Hind €/t ilma KM-ta"><button type="button" class="xbtn" data-a="ok">Salvesta</button><button type="button" class="xbtn" data-a="no">Tühista</button></span>`;
  const inp=el.querySelector("input");inp.focus();
- const ok=()=>{const v=parseFloat(inp.value.replace(",","."));if(!(v>0&&v<1000)){inp.style.borderColor="var(--accent)";return}ownAdd(q,gi,Math.round(v*100)/100)};
+ const ok=()=>{const v=parseFloat(inp.value.replace(",","."));if(!(v>0&&v<1000)){inp.style.borderColor="var(--warn)";return}ownAdd(q,gi,Math.round(v*100)/100)};
  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ok()}else if(e.key==="Escape")back()};
  el.querySelector('[data-a="ok"]').onclick=ok;el.querySelector('[data-a="no"]').onclick=()=>back()}
 /* tabeli rea alla avanev hinnasisestus: hinnakirja „päringul“ tooted või uus oma toode */
@@ -131,7 +133,7 @@ function ovBar(){const ovIds=Object.keys(OV).filter(id=>PIDX.has(+id)),n=ovIds.l
 function ovEdit(li,id){const p=PIDX.get(id);if(!p)return;
  li.innerHTML=`<span>${esc(p.t)}</span><span class="pedit"><input type="text" inputmode="decimal" value="${p.p!=null?String(p.p).replace(".",","):""}" aria-label="Uus hind €/t" placeholder="€/t"><button type="button" class="xbtn" data-a="ok">Salvesta</button>${p.ov?`<button type="button" class="xbtn" data-a="rst">${p.own?"Eemalda":"Taasta algne"}</button>`:""}<button type="button" class="xbtn" data-a="no">Tühista</button></span>`;
  const inp=li.querySelector("input");inp.focus();inp.select();
- const ok=()=>{const v=parseFloat(inp.value.replace(",","."));if(!(v>0&&v<1000)){inp.style.borderColor="var(--accent)";return}ovSet(id,Math.round(v*100)/100)};
+ const ok=()=>{const v=parseFloat(inp.value.replace(",","."));if(!(v>0&&v<1000)){inp.style.borderColor="var(--warn)";return}ovSet(id,Math.round(v*100)/100)};
  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ok()}else if(e.key==="Escape")render()};
  li.querySelector('[data-a="ok"]').onclick=ok;li.querySelector('[data-a="no"]').onclick=()=>render();
  const r=li.querySelector('[data-a="rst"]');if(r)r.onclick=()=>ovSet(id,null)}
@@ -168,7 +170,7 @@ function run(){
  res=[];noPrice=[];
  const lv=$("lv").checked;
  for(const q of Q){
-   if(valid&&q.kuni<TODAY)continue;
+   if(valid&&!live(q))continue;
    if(!lv&&q.riik==="LV")continue;
    const rt=netRoute(NR,q,TP,tz,road,rate,load),km=rt.km,haul=rt.haul;
    if(v.startsWith("g")){
@@ -181,7 +183,7 @@ function run(){
  if(sortBy==="dist"){noPrice.forEach(x=>res.push({q:x.q,km:x.km,haul:x.haul,rt:x.rt,best:x.m[0]||stub(x.q),m:x.m,price:null,total:null,np:x.kind}));noPrice=[]}
  res.sort(sortBy==="cost"?(a,b)=>a.total-b.total:(a,b)=>a.km-b.km);
  noPrice.sort((a,b)=>a.km-b.km);
- window._laUnknown=0;if(v.startsWith("g")&&CRUSH.includes(+v.slice(1))&&+$("la").value){const gi=+v.slice(1),f=$("fr").value;window._laUnknown=Q.filter(q=>(!valid||q.kuni>=TODAY)&&q.P.some(p=>p.g===gi&&(!f||p.nf===f)&&p.p!=null&&p.lam==null)).length}
+ window._laUnknown=0;if(v.startsWith("g")&&CRUSH.includes(+v.slice(1))&&+$("la").value){const gi=+v.slice(1),f=$("fr").value;window._laUnknown=Q.filter(q=>(!valid||live(q))&&q.P.some(p=>p.g===gi&&(!f||p.nf===f)&&p.p!=null&&p.lam==null)).length}
  noPrice=noPrice.slice(0,10);sel=0;
  res.forEach(z=>{z.road=z.rt.road;z.min=z.rt.min??null;z.g=false});
  const gen=++GEN;
@@ -231,8 +233,8 @@ function render(){
   <ul class="plist">${r.m.length?"":`<li><span>${esc(r.best.t)}</span><b>hind puudub${$("grp").value.startsWith("g")?`<button type="button" class="xbtn pe" data-own="${q.id}" title="Lisa oma hind" aria-label="Lisa oma hind">✎</button>`:""}</b></li>`}${r.m.map(p=>`<li><span>${esc(p.t)} ${badges(p)}${ageTag(p)}</span><b>${p.p!=null?eur(p.p)+" €/t":"päringul"}<button type="button" class="xbtn pe" data-pid="${p.id}" title="Muuda hinda" aria-label="Muuda hinda">✎</button></b></li>`).join("")}</ul>
   ${r.price!=null&&stale(r.best)===2?`<p class="hint stalew">⚠ Selle karjääri hinnakiri on ${ageM(r.best.d)} kuud vana (${fmtDate(r.best.d)}). Küsi müüjalt kehtiv hind ja paranda see siin nupuga ✎.</p>`:""}
   ${r.best.la?`<div class="src">LA allikas: ${esc(r.best.las)}</div>`:""}${r.best.pe?`<div class="src">Pesemine: ${esc(r.best.pes)}</div>`:""}
-  ${q.riik==="LV"?`<p class="hint lvnote">Läti karjäär, Eesti piirist ${fmtKm(q.bkm)} km. Käibemaks Lätis 21%.</p>`:""}<dl><dt>Müüja</dt><dd>${esc(r.best.o||"–")}</dd><dt>Loa omanik / kaevandaja</dt><dd>${esc(q.kaev||"–")}</dd><dt>${q.riik==="LV"?"Kaevandamislimiit kehtib":"Luba kehtib"}</dt><dd>${fmtDate(q.kuni)}</dd><dt>Koordinaadid</dt><dd class="mono" id="bc">${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}</dd></dl>
-  ${r.best.n?`<div class="src">Märkus: ${esc(r.best.n)}</div>`:""}
+  ${q.riik==="LV"?`<p class="hint lvnote">Läti karjäär, Eesti piirist ${fmtKm(q.bkm)} km. Käibemaks Lätis 21%.</p>`:""}<dl><dt>Müüja</dt><dd>${esc(r.best.o||"–")}</dd>${q.luba?`<dt>Loa omanik / kaevandaja</dt><dd>${esc(q.kaev||"–")}</dd><dt>${q.riik==="LV"?"Kaevandamislimiit kehtib":"Luba kehtib"}</dt><dd>${fmtDate(q.kuni)}</dd>`:""}<dt>Koordinaadid</dt><dd class="mono" id="bc">${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}</dd></dl>
+  ${r.best.n?`<div class="src">Märkus: ${esc(r.best.n)}</div>`:""}${q.mk?`<div class="src">Karjäär: ${esc(q.mk)}</div>`:""}
   ${r.best.own?`<div class="src">Allikas: oma hind, sisestatud ${fmtDate(r.best.d)}</div>`:`<div class="src">Allikas: <a href="${esc(r.best.s.split(" ")[0])}" target="_blank" rel="noopener">${esc(r.best.s)}</a></div>`}
   <div class="actions"><a class="btn" href="${dir}" target="_blank" rel="noopener">Teekond Google Mapsis</a><button class="btn ghost" type="button" id="cp">Kopeeri koordinaadid</button></div></div>
   <div class="tbl"><table><thead><tr><th></th><th>Karjäär</th><th class="km">tee km</th><th class="km">€/t</th><th class="km">Kokku €/t</th>${window.zCo2?`<th class="km" title="Veo heide kg CO₂e tonni kohta">CO₂ kg/t</th>`:""}</tr></thead><tbody>
@@ -275,6 +277,12 @@ const BASE={
     L.tileLayer(TMS+"hybriid@GMC/{z}/{x}/{y}.png",{tms:true,maxZoom:18,maxNativeZoom:18})])
 };
 let baseName="kontuur";
+/* kaardikihist sõltuvad värvid: valitud karjäär ja teekond (roheline), praamitee ning nende ääred */
+function mapCol(){const a=baseName==="satelliit",k=baseName==="kaart";
+ return{pick:a?"#2df598":k?"#0a8f4f":css("--pick"),edge:a?"#04140c":k?"#ffffff":css("--halo"),fer:a?"#62e4ff":k?"#0b2f8a":css("--ferry"),fedge:a?"#00121c":k?"#ffffff":css("--ferry-halo")}}
+/* praamitee: katkendjoon heleda (satelliidil tumeda) äärega, et see mere taustal välja paistaks */
+function ferLine(p,w,g,C){L.polyline(p,{renderer:R,color:C.fedge,weight:w+3,opacity:.95,lineCap:"butt",interactive:false}).addTo(g);
+ L.polyline(p,{renderer:R,color:C.fer,weight:w,opacity:1,dashArray:"10 5",lineCap:"butt",interactive:false}).addTo(g)}
 /* vektor: maismaa, järved, rannajoon, riigipiir */
 const GG=GEO;
 const gLand=L.layerGroup().addTo(map),gLines=L.layerGroup().addTo(map);
@@ -336,7 +344,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  const id=+b.dataset.qpe,p=PIDX.get(id);if(!p)return;const td=b.closest("td");td.style.whiteSpace="normal";
  td.innerHTML=`<span class="pedit"><input type="text" inputmode="decimal" value="${p.p!=null?String(p.p).replace(".",","):""}" placeholder="€/t" aria-label="Hind €/t ilma KM-ta"><button type="button" class="xbtn" data-a="ok">Salvesta</button>${p.ov?`<button type="button" class="xbtn" data-a="rst">${p.own?"Eemalda":"Taasta algne"}</button>`:""}<button type="button" class="xbtn" data-a="no">Tühista</button></span>`;
  const inp=td.querySelector("input");inp.focus();inp.select();
- const ok=()=>{const v=parseFloat(inp.value.replace(",","."));if(!(v>0&&v<1000)){inp.style.borderColor="var(--accent)";return}ovSet(id,Math.round(v*100)/100)};
+ const ok=()=>{const v=parseFloat(inp.value.replace(",","."));if(!(v>0&&v<1000)){inp.style.borderColor="var(--warn)";return}ovSet(id,Math.round(v*100)/100)};
  const back=()=>qShow(qInfo(p.q));
  inp.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();ok()}else if(ev.key==="Escape")back()};
  td.querySelector('[data-a="ok"]').onclick=ok;td.querySelector('[data-a="no"]').onclick=back;const r=td.querySelector('[data-a="rst"]');if(r)r.onclick=()=>ovSet(id,null)},true);
@@ -362,11 +370,11 @@ function qVaru(q,g){const V=VARU[q.id];if(!V)return null;const cl=g==null||g==="
 function curG(){const v=$("grp").value;return v&&v[0]==="g"?+v.slice(1):null}
 let VOPEN=false;
 const varuBox=(sum,body)=>`<details class="vinfo vvaru"${VOPEN?" open":""}><summary>${sum}</summary><div class="vbody">${body}</div></details>`;
-function varuLine(q,qty){const V=qVaru(q,curG());if(!V){return VARU[q.id]||q.riik!=="EE"?"":varuBox("Maavaravaru",`Maavaravaru andmed registris puuduvad.`)}
+function varuLine(q,qty){if(!q.luba)return"";const V=qVaru(q,curG());if(!V){return VARU[q.id]||q.riik!=="EE"?"":varuBox("Maavaravaru",`Maavaravaru andmed registris puuduvad.`)}
  const w=qty>V.kj?` <span class="pill warn">kogus ületab varu</span>`:V.free!=null&&qty>V.free?` <span class="pill warn">üle ühe aasta vaba mahu</span>`:"";
  const cls=[...new Set(V.E.map(e=>VCLS(e[0])))].join(", ");
  return varuBox(`Maavaravaru${w}`,`<ul><li>Kaevandatav ${cls}: <b>~${vNum(V.kj)} t</b></li>${V.free!=null?`<li>Vaba aastamaht: ~${vNum(V.free)} t/a</li>`:""}${V.m5>0?`<li>Viimase 5 a keskmine kaevandamine: ~${vNum(V.m5)} t/a</li>`:""}</ul><p class="vnote">Maavarade register, seis ${VARUSEIS}. Kaevandatav jääkvaru maa sees, mitte laoseis.</p>`)}
-function varuSec(q){const V=VARU[q.id];
+function varuSec(q){const V=VARU[q.id];if(!q.luba)return"";
  if(!V||!V.length)return q.riik==="EE"?`<div class="qsec tag2">Maavaravaru andmed registris puuduvad (luba ei kehti või andmeid pole).</div>`:"";
  const me=V.find(e=>e[10]&&vCap(e)>0),mu=me&&(me[1]==="tuh.t"?"tuh t":"tuh m³");
  return `<div class="qsec"><details class="vinfo qvaru"><summary>Maavaravaru</summary><div class="vbody"><div class="qlab">Register ${VARUSEIS}</div><table class="qp"><tbody>`+V.map(e=>{const u=e[1]==="tuh.t"?"tuh t":"tuh m³",av=vAv(e),c=e[10]?0:vCap(e);
@@ -380,12 +388,12 @@ function qInfo(q){
   if(q.kuni){const mt=monthsTo(q.kuni);st=q.kuni<TODAY?` <span class="pill warn">luba lõppenud</span>`:mt!=null&&mt<12?` <span class="pill warn">lõpeb ${mt<=1?"lähikuul":mt+" kuu pärast"}</span>`:""}
   const zn=q.zn&&q.zn!=="MA"?ZN[q.zn]:"";
   let h=`<div class="qi"><div class="qh"><b>${esc(q.nimi)}</b><span class="tag2">${esc(q.liik||"")}${q.mat.length?" · "+esc(q.mat.join(", ")):""}</span></div><table class="qt">`;
-  h+=row(q.riik==="LV"?"Kaevandaja":"Loa omanik",esc(q.kaev||"–"));
-  h+=row(q.riik==="LV"?"Limiidi nr":"Loa number",esc(q.luba||"–"));
-  h+=row("Kehtib kuni",(q.kuni?fmtDate(q.kuni):"–")+st);
+  h+=row(q.riik==="LV"?"Kaevandaja":q.luba?"Loa omanik":"Tootja",esc(q.kaev||"–"));
+  if(q.luba){h+=row(q.riik==="LV"?"Limiidi nr":"Loa number",esc(q.luba));h+=row("Kehtib kuni",(q.kuni?fmtDate(q.kuni):"–")+st)}
   h+=row("Mäeeraldis",q.ha!=null?String(q.ha).replace(".",",")+" ha":"");
   h+=row("Asukoht",`${q.lat.toFixed(5)}, ${q.lon.toFixed(5)}<br><span class="tag2">L-EST97 X ${Math.round(Nn)}, Y ${Math.round(E)}${zn?" · "+zn:""}</span>`);
   if(q.riik==="LV")h+=row("Riik",`Läti${q.bkm!=null?" · Eesti piirist ~"+fmtKm(q.bkm)+" km":""}`);
+  if(q.mk)h+=row("Märkus",esc(q.mk));
   h+=`</table>`;
   /* kaugus ja hind valitud objektini */
   if(MODE!=="proj"&&target){
@@ -409,31 +417,30 @@ function qInfo(q){
   const srcs=[...new Set(q.P.map(p=>p.s).filter(s=>s&&/^https?:/.test(s)))].slice(0,3);
   const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
   const reg=REGSRC(q),ru=reg.split(" ")[0];
-  h+=`<div class="qlinks">${srcs.map(u=>`<a class="flink" href="${esc(u)}" target="_blank" rel="noopener">Hinnakiri: ${esc(host(u))}</a>`).join("")}<a class="flink" href="${esc(ru)}" target="_blank" rel="noopener">${q.riik==="LV"?"LVĢMC register":"Maavarade register"}</a><a class="flink" href="https://www.google.com/maps/search/?api=1&query=${q.lat},${q.lon}" target="_blank" rel="noopener">Google Maps</a></div>`;
+  h+=`<div class="qlinks">${srcs.map(u=>`<a class="flink" href="${esc(u)}" target="_blank" rel="noopener">Hinnakiri: ${esc(host(u))}</a>`).join("")}${q.luba?`<a class="flink" href="${esc(ru)}" target="_blank" rel="noopener">${q.riik==="LV"?"LVĢMC register":"Maavarade register"}</a>`:""}<a class="flink" href="https://www.google.com/maps/search/?api=1&query=${q.lat},${q.lon}" target="_blank" rel="noopener">Google Maps</a></div>`;
   return h+`</div>`}
 function rad(){const z=map.getZoom();return z<8?2.4:z<10?3.2:z<12?4.5:6}
 let lastKey="",AUTOFIT=true;
 function draw(){
   if(MODE==="proj"){drawProj();return}
-  const on=css("--dot-on"),off=css("--dot"),acc=css("--accent"),ink=css("--ink"),pan=css("--panel"),sat=baseName!=="kontuur";
+  const MC=mapCol(),on=css("--dot-on"),off=css("--dot"),acc=MC.pick,ink=css("--ink"),pan=css("--panel"),sat=baseName!=="kontuur";
   const r=rad();
   const gv=$("grp").value,mm=gv.startsWith("m:")?gv.slice(2):null,NP=new Set(noPrice.map(x=>x.q.id));
   MK.forEach(m=>{const h=matching(m._q).length>0||(mm&&m._q.mat.includes(mm))||NP.has(m._q.id);m.setStyle({radius:h?r+.6:r*.85,color:sat?"#000":pan,weight:sat?.8:.6,fillColor:h?(sat?"#ffe066":on):(sat?"#cfd8dc":off)});if(h)m.bringToFront()});
   gRes.clearLayers();
   if(!target)return;
   const T=[target.lat,target.lon];
-  const FC=sat?"#7fd3ff":css("--ferry")||"#1f6fb2";
-  const rl=(z,st)=>z.rt.path.forEach(s=>L.polyline(s.p,s.f?{renderer:R,color:FC,weight:Math.max(2,st.weight),opacity:Math.max(.7,st.opacity),dashArray:"7 6",interactive:false}:Object.assign({renderer:R,interactive:false},st)).addTo(gRes));
+  const rl=(z,st,edge)=>z.rt.path.forEach(s=>{if(!s.f)L.polyline(s.p,Object.assign({renderer:R,interactive:false},st)).addTo(gRes);else if(!edge)ferLine(s.p,Math.max(2.6,st.weight),gRes,MC)});
   /* distantsikaardi värvilisel taustal: teekond tume heleda äärega, parimatel punktidel valge rõngas */
   const PM=!!(window.pmOn&&pmOn()),RC=PM?"#17211d":acc;
-  res.forEach((z,i)=>{if(i!==sel)rl(z,{color:RC,weight:PM?1.5:1.2,opacity:PM?.6:.45})});
+  res.forEach((z,i)=>{if(i!==sel)rl(z,{color:RC,weight:PM?1.5:sat?1.8:1.3,opacity:PM?.6:sat?.85:.55})});
   res.forEach((z,i)=>{const m=L.circleMarker([z.q.lat,z.q.lon],{renderer:R,radius:i===sel?r+5:r+2.5,color:PM?"#fff":pan,weight:i===sel?(PM?3:2.5):(PM?2:1),fillColor:acc,fillOpacity:1});
     m.on("click",e=>{L.DomEvent.stopPropagation(e);m.closeTooltip();qClick(z.q)});
     m.bindTooltip(`${i+1}. ${esc(z.q.nimi)} · ${z.total==null?"hind päringul":eur(z.total)+" €/t"}`,{direction:"top",offset:[0,-6]});m.addTo(gRes)});
   noPrice.forEach(x=>{rl(x,{color:PM?RC:ink,weight:1,opacity:PM?.6:.35,dashArray:"4 5"});
     L.circleMarker([x.q.lat,x.q.lon],{renderer:R,radius:r+2.5,color:acc,weight:2,fillColor:pan,fillOpacity:1}).on("click",function(e){L.DomEvent.stopPropagation(e);this.closeTooltip();qClick(x.q)}).bindTooltip(`${esc(x.q.nimi)} · ${x.kind==="päringul"?"toode olemas, hind päringul":"registri maavara: "+esc(x.q.mat.join(", "))} · ${fmtKm(x.km)} km`,{direction:"top",offset:[0,-6]}).addTo(gRes)});
   const b=res[sel];
-  if(b){if(PM)rl(b,{color:"#fff",weight:7,opacity:.95});rl(b,{color:RC,weight:PM?3.5:3,opacity:1});b.rt.fer.length&&b.rt.path.filter(s=>s.f).forEach(s=>s.p.forEach(pp=>L.circleMarker(pp,{renderer:R,radius:4,color:FC,weight:2,fillColor:pan,fillOpacity:1,interactive:false}).addTo(gRes)));
+  if(b){rl(b,{color:PM?"#fff":MC.edge,weight:7,opacity:.95},true);rl(b,{color:RC,weight:3.6,opacity:1});b.rt.fer.length&&b.rt.path.filter(s=>s.f).forEach(s=>[s.p[0],s.p[s.p.length-1]].forEach(pp=>L.circleMarker(pp,{renderer:R,radius:5,color:MC.fer,weight:2.5,fillColor:MC.fedge,fillOpacity:1,interactive:false}).addTo(gRes)));
     L.marker([b.q.lat,b.q.lon],{interactive:false,icon:L.divIcon({className:"mbest",html:`${esc(b.q.nimi)} · ${b.total==null?"hind päringul":eur(b.total)+" €/t"}`,iconSize:null,iconAnchor:[-10,28]})}).addTo(gRes)}
   L.marker(T,{interactive:false,icon:L.divIcon({className:"mtarget",html:'<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M17 1v9M17 24v9M1 17h9M24 17h9" stroke="currentColor" stroke-width="2.5"/></svg>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(gRes);
   /* uue otsingu korral suumi objektile ja parimatele */
@@ -449,7 +456,7 @@ function setBase(n){
   baseName=n;if(BASE[n])BASE[n].addTo(map);
   if(BASE[n])BASE[n].eachLayer?BASE[n].eachLayer(l=>l.bringToBack&&l.bringToBack()):BASE[n].bringToBack();
   document.querySelectorAll("#layers button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===n));
-  document.querySelector(".mapp").classList.toggle("sat",n!=="kontuur");
+  document.querySelector(".mapp").classList.toggle("sat",n!=="kontuur");document.querySelector(".mapp").classList.toggle("aero",n==="satelliit");
   buildGeo();draw();try{localStorage.setItem("kbase",n)}catch(e){}
 }
 document.querySelectorAll("#layers button").forEach(b=>b.onclick=()=>setBase(b.dataset.l));
@@ -593,7 +600,7 @@ const matName=L=>G[+L.g]+(L.f?" "+L.f:"")+(CRUSH.includes(+L.g)&&+L.la?" LA≤"+
 function pjRun(){
  pjSave();
  const rate=pf(PJ.rate,.2),road=ROADF,load=Math.max(1,pf(PJ.load,25));
- const QQ=Q.filter(q=>(PJ.valid===false||q.kuni>=TODAY)&&(PJ.lv!==false||q.riik!=="LV"));
+ const QQ=Q.filter(q=>(PJ.valid===false||live(q))&&(PJ.lv!==false||q.riik!=="LV"));
  const rows=[],warn=[];
  PJ.segs.forEach((s,si)=>{
   const {a,b,Lm}=segLen(s);
@@ -773,12 +780,12 @@ async function pjCopy(){const t=pjTable("\t").replace(/"/g,"");const m=$("pMsg")
 function pjGeom(){return PJ.segs.map(s=>{const a=parseCoord(normalize(s.a||"")),b=s.b?parseCoord(normalize(s.b)):null;
  return{s,a:a&&!a.err?[a.lat,a.lon]:null,b:b&&!b.err?[b.lat,b.lon]:null}}).filter(g=>g.a)}
 function drawProj(){
- const acc=css("--accent"),pan=css("--panel"),off=css("--dot"),sat=baseName!=="kontuur",r=rad(),FC=sat?"#7fd3ff":css("--ferry")||"#1f6fb2",SC=sat?"#3ff4ff":css("--seg")||"#00c2e8",HL=sat?"#002a33":pan;
+ const MC=mapCol(),acc=MC.pick,pan=css("--panel"),off=css("--dot"),sat=baseName!=="kontuur",r=rad(),SC=sat?"#3ff4ff":css("--seg")||"#00c2e8",HL=sat?"#002a33":pan;
  const PK=x=>x.alloc&&x.alloc.length?x.alloc.map(a=>a.c):[x.pick];
  const used=new Set(PRES?PRES.rows.filter(x=>x.pick).flatMap(x=>PK(x).map(c=>c.q.id)):[]);
  MK.forEach(m=>{const h=used.has(m._q.id);m.setStyle({radius:h?r+2.5:r*.85,color:sat?"#000":pan,weight:h?1.5:.6,fillColor:h?acc:(sat?"#cfd8dc":off)});if(h)m.bringToFront()});
  gRes.clearLayers();
- if(PRES)PRES.rows.forEach(x=>{if(!x.pick)return;PK(x).forEach(c=>c.rt.path.forEach(s=>L.polyline(s.p,s.f?{renderer:R,color:FC,weight:2,opacity:.8,dashArray:"7 6",interactive:false}:{renderer:R,color:acc,weight:1.6,opacity:.5,interactive:false}).addTo(gRes)))});
+ if(PRES)PRES.rows.forEach(x=>{if(!x.pick)return;PK(x).forEach(c=>c.rt.path.forEach(s=>{if(s.f)ferLine(s.p,2.6,gRes,MC);else L.polyline(s.p,{renderer:R,color:acc,weight:sat?2.2:1.8,opacity:sat?.85:.6,interactive:false}).addTo(gRes)}))});
  pjGeom().forEach(g=>{
   if(g.b){L.polyline([g.a,g.b],{renderer:R,color:HL,weight:11,opacity:.9,lineCap:"round",interactive:false}).addTo(gRes);
    L.polyline([g.a,g.b],{renderer:R,color:SC,weight:7,opacity:1,lineCap:"round",interactive:false}).addTo(gRes)}
