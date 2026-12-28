@@ -42,20 +42,28 @@ uvicorn api.main:app --reload               # API: http://127.0.0.1:8000/docs
 
 Veebilehe rippmenüü „Ettevõtted“ jätab arvutustesse ja kaardile ainult valitud ettevõtete karjäärid. Valik kehtib otsingus (odavaim ja lähim), projektis ja distantsikaardil ning läheb kaasa salvestuse ja lingiga. Karjäär kuulub ettevõttele, kui ettevõte on loa omanik või müüb selle karjääri tooteid. Ettevõtete loendi koostab andmebaasist `ettevotted.py`, veebilehe osa on failis `web/js/ettevotted.js`. API-s on sama valik väljal `ettevotted`.
 
-## Google'i kaart ja liiklusinfo
+## Google'i kaart, sõiduaeg ja veograafik liikluse järgi
 
-Kaardinupp „Google“ näitab Google'i kaarti koos liiklusinfoga ametliku teenuse [Map Tiles API](https://developers.google.com/maps/documentation/tile) kaudu. Selleks on vaja API võtit:
+Kaardinupp „Google“ näitab Google'i kaarti koos liiklusinfoga ([Map Tiles API](https://developers.google.com/maps/documentation/tile)). Tulemuse juures on sõiduaeg liikluse järgi ([Routes API](https://developers.google.com/maps/documentation/routes)). Mõlemad kasutavad sama API võtit:
 
-1. Loo [Google Cloudis](https://console.cloud.google.com/google/maps-apis) projekt, lülita sisse arveldus (Billing) ja teenus „Map Tiles API“ ning loo API võti.
-2. Piira võtit: „Websites“ alla `https://dreammmest.github.io/*` ja „API restrictions“ alla ainult „Map Tiles API“.
-3. Sea „Quotas“ all päevapiiriks 3000 kaardipilti. Nii ei lähe kasutus üle tasuta mahu, mis on 100 000 kaardipilti kuus.
+1. Loo [Google Cloudis](https://console.cloud.google.com/google/maps-apis) projekt, lülita sisse arveldus (Billing) ning teenused „Map Tiles API“ ja „Routes API“ ja loo API võti.
+2. Piira võtit: „Websites“ alla `https://dreammmest.github.io/*` ja „API restrictions“ alla ainult need kaks teenust.
+3. Sea „Quotas“ all päevapiirid: 3000 kaardipilti ja 500 sõiduaja päringut, kõigi külastajate ühisel võtmel 160 päringut. Kuus on tasuta 100 000 kaardipilti ja 5000 sõiduaja päringut, üle selle maksab 1000 sõiduaja päringut 10 dollarit (seis 28.12.2026).
 
 Võtme saab kasutusele võtta kahel viisil:
 
 - **Ainult endale:** kleebi võti veebilehel nupu „Google“ alla. See jääb ainult sellesse brauserisse.
 - **Kõigile külastajatele:** lisa GitHubis saladus `GOOGLE_MAPS_KEY` (Settings → Secrets and variables → Actions) ja käivita töövoog uuesti. Võti on siis veebilehe koodis nähtav nagu iga Google'i kaardiga lehe puhul, seega peavad piirangud (punktid 2 ja 3) olema enne paigas.
 
-Võtit ei tohi lisada repositooriumisse. Ilma võtmeta avab sama nupp lingi, millega saab sama vaate koos liiklusega avada Google Mapsis. Kood: `web/js/google.js`.
+Võtit ei tohi lisada repositooriumisse. Ilma võtmeta avab sama nupp lingi, millega saab sama vaate koos liiklusega avada Google Mapsis. Kood: `web/js/google.js` (kaart) ja `web/js/liiklus.js` (sõiduaeg ja veograafik).
+
+Kuidas sõiduaega kasutatakse:
+
+- **Praegu:** valitud karjäärist objektile sõidu kestus ja kohalejõudmise kellaaeg, uueneb iga 5 minuti järel. Ühise võtmega küsitakse seda alles siis, kui külastaja nuppu vajutab.
+- **Tüüpiline nädal:** nupp „Arvuta veograafik tüüpilise liikluse järgi“ küsib sõiduaja iga tööpäeva eri kellaaegadel mõlemas suunas, vaikeseadetega kuni 70 päringut teekonna kohta. Kui esmaspäeva hommik ja reede õhtupoolik keskpäevast ei erine, piisab kuuest. Projektis on sama nupp jaotises „Veograafik karjääride kaupa“.
+- **Veograafik** arvutatakse nende aegade järgi: ringi pikkus ja reiside arv nädalapäeva kaupa, tööpäevade arv ning viimase koorma kohalejõudmise aeg. Nädalavahetused ja riigipühad jäävad vahele, kui „Veograafiku seadetes“ ei ole valitud teisiti.
+- **Veoki aeg:** Google arvestab sõiduautoga, sest veokite teekondi ta Eestis ei paku. Veoki ajaks on teedevõrgu veokiaeg, millele on liidetud ummiku lisaaeg kolmapäeva keskpäevaga võrreldes, aga mitte vähem kui Google'i aeg.
+- **Andmed:** Google'ile saadetakse karjääri ja objekti koordinaadid. Saadud ajad on ainult avatud lehe mälus, sest Google'i tingimused ei luba neid salvestada. Excelisse ja jagamislinki need ei lähe.
 
 ## Salvestamine ja jagamislink
 
@@ -65,7 +73,7 @@ Otsingu või projekti saab veebilehel nimega salvestada (ainult kasutaja enda br
 https://dreammmest.github.io/karjaariotsija/#koht=58.38000,26.72000&toode=paekillustik&fr=16/32&kogus=850
 ```
 
-Otsingu parameetrid: `koht` (laius,pikkus), `toode`, `fr`, `kogus` (t), `la`, `pesu` (pestud või pesemata), `vedu` (€/t·km), `koorem` (t), `jarjestus=lahim`, `luba=koik`, `hinnata=1`, `lati=0`, `ettevote` (tunnused komaga, nt `trev-2-grupp,moreen`). Projekti link (`#projekt=…`) on pakitud kujul.
+Otsingu parameetrid: `koht` (laius,pikkus), `toode`, `fr`, `kogus` (t), `la`, `pesu` (pestud või pesemata), `vedu` (€/t·km), `koorem` (t), `jarjestus=lahim`, `luba=koik`, `hinnata=1`, `lati=0`, `ettevote` (tunnused komaga, nt `trev-2-grupp,moreen`). Veograafik: `veokeid`, `toopaev` (h), `laadimine` (min), `algus` (nt `06:30`), `paevad` (5, 6 või 7). Projekti link (`#projekt=…`) on pakitud kujul.
 
 ## Andmete seis
 

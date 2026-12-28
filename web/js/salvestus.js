@@ -171,10 +171,10 @@ function svText(m){if(m==="proj")return`${PJ.nimi||"Projekt"}, ${svPl(PJ.segs.le
  return`${g}${$("fr").value?" "+$("fr").value:""}${q?`, ${big(q)} t`:""}`}
 async function svLink(m,pr){const P=svPrices(m),s2=Object.keys(S2D).some(k=>S2[k]!==S2D[k]);
  if(m==="one"){let u=oneEnc(stGet());if(!u)return{err:"Sisesta enne objekti koordinaadid."};
-  if(S2.N!==S2D.N)u+="&veokeid="+S2.N;if(S2.H!==S2D.H)u+="&toopaev="+S2.H;if(S2.T0!==S2D.T0)u+="&laadimine="+S2.T0;
+  if(S2.N!==S2D.N)u+="&veokeid="+S2.N;if(S2.H!==S2D.H)u+="&toopaev="+S2.H;if(S2.T0!==S2D.T0)u+="&laadimine="+S2.T0;if(S2.A!==S2D.A)u+="&algus="+hm(S2.A*60);if(S2.W!==S2D.W)u+="&paevad="+S2.W;
   if(pr&&P.n)u+="&hinnad="+jEnc([P.H,P.U]);return{url:svBase()+"#"+u,n:P.n}}
  if(pjEmpty(PJ))return{err:"Sisesta enne vähemalt ühe lõigu algus."};
- const d=pjPack(PJ);if(s2)d.S=[S2.H,S2.T0,S2.N];if(pr&&P.n){d.h=P.H;d.u=P.U}
+ const d=pjPack(PJ);if(s2)d.S=[S2.H,S2.T0,S2.N,S2.A,S2.W];if(pr&&P.n){d.h=P.H;d.u=P.U}
  return{url:svBase()+"#projekt="+await zEnc(d),n:P.n}}
 async function svCopy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
  const i=$("svUrl");if(i){i.focus();i.select();try{if(document.execCommand("copy"))return true}catch(e){}}return false}
@@ -195,7 +195,7 @@ async function svShare(btn){const m=svFlush(btn);
 /* veograafiku seaded tulevad lingist kaasa ja kehtivad lehe sulgemiseni, enda salvestatud seaded jäävad alles */
 const s2Set=o=>{S2=Object.assign({},S2D,o);s2Bind()};
 function s2Own(){let o=null;try{o=JSON.parse(localStorage.getItem("k1set")||"null")}catch(e){}s2Set(Object.fromEntries(Object.keys(S2D).filter(k=>o&&isFinite(o[k])).map(k=>[k,+o[k]])))}
-function s2Link(H,T0,N){const o={};if(+H>0&&+H<=24)o.H=+H;if(T0!=null&&T0!==""&&+T0>=0&&+T0<=600)o.T0=+T0;if(+N>=1&&+N<=500)o.N=Math.round(+N);s2Set(o)}
+function s2Link(H,T0,N,A,W){const o={};if(A!=null&&A!==""&&+A>=0&&+A<24)o.A=Math.min(23.5,Math.round(A*2)/2);if([5,6,7].includes(+W))o.W=+W;if(+H>0&&+H<=24)o.H=+H;if(T0!=null&&T0!==""&&+T0>=0&&+T0<=600)o.T0=+T0;if(+N>=1&&+N<=500)o.N=Math.round(+N);s2Set(o)}
 /* esmakülastaja näidisotsingut ei ole vaja taastada pakkuda */
 const SV0=FIRSTVISIT?oneEnc(stGet()):null;
 async function svHash(){const h=location.hash.slice(1);if(!/(^|&)(koht|projekt)=/.test(h))return;
@@ -207,7 +207,7 @@ async function svHash(){const h=location.hash.slice(1);if(!/(^|&)(koht|projekt)=
    const miss=o.miss,c=pjGuard(o);s2Link(...(Array.isArray(d.S)?d.S:[]));n=lpApply(d.h,d.u);pjOpen(o);try{localStorage.setItem(SVA,JSON.stringify(pjPack(PJ)))}catch(e){}
    msg=`Projekt${o.nimi?` „${esc(o.nimi)}“`:""} avati lingist.${c?` Sinu enda pooleli projekt on alles „Salvestatud“ all: „${esc(c)}“.`:""}${miss?` ${svPl(miss,"kiht jäi","kihti jäi")} välja, sest seda materjali siin ei ole.`:""}${coLost(Array.isArray(d.f)?d.f.map(String):[])}`}
   else{const o=oneDec(h);if(!o)throw new Error("tundmatu kuju");const prev=oneEnc(stGet()),same=prev===SV0||prev===oneEnc(o);
-   s2Link(P.get("toopaev"),P.get("laadimine"),P.get("veokeid"));if(P.has("hinnad")){try{const a=jDec(P.get("hinnad"));n=lpApply(a[0],a[1])}catch(e){}}
+   s2Link(P.get("toopaev"),P.get("laadimine"),P.get("veokeid"),hmP(P.get("algus")),P.get("paevad"));if(P.has("hinnad")){try{const a=jDec(P.get("hinnad"));n=lpApply(a[0],a[1])}catch(e){}}
    oneOpen(o);SVCUR.one="";msg="Otsing avati lingist.";
    if(o.f&&$("fr").value!==o.f)msg+=` Fraktsiooni ${esc(o.f)} andmebaasis enam ei ole, näidatud on kõik fraktsioonid.`;
    msg+=coLost((P.get("ettevote")||"").split(","));

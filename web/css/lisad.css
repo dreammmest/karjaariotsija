@@ -1,7 +1,7 @@
 /* ===== 1.0 lisad: veograafik ja mahtude järgi jaotus ===== */
 .s2box{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:0 0 14px;background:var(--bg)}
 .s2box summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--muted);padding:4px 0}
-.s2box .s2f{margin:8px 0 6px;gap:10px}.s2box input[type=text]{background:var(--panel)}
+.s2box .s2f{margin:8px 0 6px;gap:10px}.s2box input[type=text],.s2box select{background:var(--panel)}.s2f .two{align-items:end}.s2f p{margin:0}
 .v2rows{display:grid;gap:6px;font-size:.88rem;border-left:3px solid var(--line);padding:2px 0 2px 10px}
 .v2row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:baseline}
 .v2k{font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
@@ -51,6 +51,25 @@
 /* tumedal paneelil on aluskaardi tumesinine praamitee legendis heledal taustal */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mapp.sat:not(.aero) .legend i.fl{height:9px;vertical-align:0;background:repeating-linear-gradient(90deg,var(--m-ferry) 0 10px,transparent 10px 14px) 0 2px/100% 5px no-repeat #fff}}
 :root[data-theme="dark"] .mapp.sat:not(.aero) .legend i.fl{height:9px;vertical-align:0;background:repeating-linear-gradient(90deg,var(--m-ferry) 0 10px,transparent 10px 14px) 0 2px/100% 5px no-repeat #fff}
+/* sõiduaeg ja veograafik liikluse järgi (js/liiklus.js): Google'i andmed on eraldi raamis koos viitega */
+.v2w{display:grid;gap:10px}
+.lk{display:grid;gap:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;font-size:.88rem;line-height:1.45;min-width:0}
+.lkh{display:flex;justify-content:space-between;align-items:baseline;gap:10px 14px}.lkh>:first-child{min-width:0}
+.gm{flex:none;font:400 12px/1.4 Roboto,"Public Sans",system-ui,sans-serif;color:#5e5e5e;white-space:nowrap}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gm{color:#fff}}:root[data-theme="dark"] .gm{color:#fff}
+#lkTyp{display:grid;gap:8px;justify-items:start;min-width:0}#lkTyp:empty{display:none}#lkTyp p{margin:0}
+.lk .btn{padding:8px 13px;font-size:.88rem;background:var(--panel)}.lk .linkbtn{font-weight:600}
+.lkc{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;width:100%}
+.lkc .seg button{padding:6px 11px;font-size:.82rem;background:var(--panel)}.lkc .seg button[aria-pressed=true]{background:var(--ink)}
+.lkdt{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:.82rem}
+.lkdt input[type=date],.lkpd input[type=date]{width:auto;padding:6px 8px;font-size:.86rem;background:var(--panel)}
+.lkpd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.lkt{table-layout:fixed;font-size:.86rem}.lkt caption{text-align:left;padding:0 0 4px}
+.lkt th,.lkt td{padding:5px 4px;text-align:center;border-top:1px solid var(--line)}.lkt thead th{border-top:0}
+.lkt th:first-child{width:3.6em;text-align:left;letter-spacing:0;text-transform:none;font-size:.8rem}
+.lkt tbody tr{cursor:default}.lkt tbody td,.lkt tbody tr:hover td{background:color-mix(in srgb,#f2503c var(--p,0%),var(--panel))}
+.lkt tfoot td{font-weight:600}.lkt tfoot th,.lkt tfoot td{border-top:2px solid var(--line)}
+#gEta{color:var(--ink);font-weight:600}#gEta:empty{display:none}
 /* Google'i aluskaart (js/google.js) */
 .gbar .chk{font-size:inherit;color:var(--ink);font-weight:600}.gbar .chk input{margin:0}.gbar .gl i{width:51px;height:5px;border-radius:2px;margin:0 6px;vertical-align:2px;background:linear-gradient(90deg,#63d668 33%,#ff974d 33% 67%,#f23c32 67%)}.gbar.off .gl{display:none}.gbar.wait{opacity:.55}
 .gbox{position:relative;display:grid;gap:8px;max-height:60vh;overflow:auto;margin:12px 18px 2px;padding:10px 40px 10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.86rem;line-height:1.45}
@@ -86,6 +105,7 @@ body.vt :is(header,.mode,#svList,#s2box,#coBox,#frm,#proj),body.vt.mp .grid>.pan
 .tstrip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ts1{font-weight:600;font-size:.95rem;line-height:1.3}.ts2{grid-column:1;font-size:.78rem;line-height:1.35;color:var(--muted)}
 .tstrip .ts3{grid-column:2;grid-row:1/3;font:700 1.35rem/1 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.tstrip .gm{grid-column:2;grid-row:2;justify-self:end}.tstrip .ts3:not(:last-child){grid-row:1;justify-self:end}
 body.vt:not(.vk) .tstrip,.tstrip:empty{display:none}
 /* kaart üle kogu ekraani. Peidetuna jääb suurus alles, nii et otsing saab kaardi ette valmis suumida. */
 body.vk{overflow:hidden}
@@ -118,7 +138,7 @@ body.vk .mapp{visibility:visible}
 .tctx .tag2{font-size:.78rem}
 .svnote{margin-top:14px}
 /* väljad ja nupud sõrmele: alla 16 px tekst paneks iPhone'i välja puudutamisel lehte suurendama */
-select,input[type=text],#proj textarea,.pseg select,.pseg input[type=text],.pedit input,.prow select,.psh .pname{font-size:16px;min-height:42px}
+select,input[type=text],input[type=date],#proj textarea,.pseg select,.pseg input[type=text],.pedit input,.prow select,.psh .pname{font-size:16px;min-height:42px}
 /* Safaris arvestatakse valiku pikk tekst muidu lehe laiuse sisse ja leht hakkab külgsuunas liikuma */
 select{text-overflow:ellipsis;contain:layout}
 .btn,.btn.ghost{min-height:46px}
@@ -129,6 +149,7 @@ select{text-overflow:ellipsis;contain:layout}
 .altbtn{min-width:46px;min-height:42px;justify-content:center}
 .chk{padding:8px 0;font-size:.95rem;gap:10px}.chk input{width:20px;height:20px;flex:none}
 #frm>.row,#proj .form>.row{gap:2px 18px}#frm>.frow{gap:10px}
+#gEta{display:none}.lk .linkbtn{padding:2px 0}.lk .btn{min-height:44px}.lkc .seg button{min-height:42px}.lkdt input[type=date],.lkpd input[type=date]{min-height:42px;font-size:16px}.lkt th,.lkt td{padding:7px 2px}
 .s2box{padding:0 12px}.s2box[open]{padding-bottom:8px}.s2box summary{padding:11px 0}.vinfo>summary{padding:9px 14px 9px 9px}.v2det>summary{padding:9px 0}
 .flink{padding:9px 12px;font-size:13px}
 .linkbtn{padding:9px 0}.svx{width:44px;height:44px;top:0;right:0}

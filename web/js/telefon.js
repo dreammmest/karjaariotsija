@@ -3,7 +3,7 @@
    Vaate määravad <body> klassid: vt = tulemus, vk = kaart üle kogu ekraani, mp = projektirežiim (setMode).
    Kujundus on css/lisad.css lõpus. Laiemal ekraanil see fail midagi ei muuda.
    Laetakse pärast lisad.js ja enne salvestus.js. */
-let VW="otsing",VWK="",VWM=null;const VWY={otsing:0,tulemus:0};
+let VW="otsing",VWK="",VWM=null,LKV="";const VWY={otsing:0,tulemus:0};
 /* mille kohta kaart praegu käib: uue otsingu või muudetud projektiga avanedes suumib kaart ise õigesse kohta */
 const vwKey=()=>MODE==="proj"?"p"+JSON.stringify([PJ.segs.map(s=>[s.a,s.b]),PRES&&PRES.rows.map(r=>r.pick&&r.pick.q.id)]):[target&&target.lat,target&&target.lon,$("grp").value,$("fr").value].join("|");
 function vwShow(v){
@@ -39,14 +39,14 @@ function tNext(){let e=LASTC&&document.body.contains(LASTC)?LASTC:null;
  const s=findSeg(e.closest(".pseg").dataset.s);return s?`${s.nimi}, ${e.dataset.k==="a"?"algus":"lõpp"}`:""}
 const tMat=()=>{const v=$("grp").value;return(v[0]==="g"?String(G[+v.slice(1)]).split(" / ")[0]:v.slice(2))+($("fr").value?" "+$("fr").value:"")};
 function tStripH(){const K=VW==="kaart";
- const H=(a,b,c)=>`<span class="ts1">${a}</span><span class="ts2">${b}</span>${c?`<span class="ts3">${c}</span>`:""}`;
+ const H=(a,b,c,g)=>`<span class="ts1">${a}</span><span class="ts2">${b}</span>${c?`<span class="ts3">${c}</span>`:""}${g?'<span class="gm" translate="no">Google Maps</span>':""}`;
  if(MODE==="proj"){const R=PRES?PRES.rows.filter(r=>r.pick):[],n=K?tNext():"",hint=n?`Puuduta kaarti: ${esc(n)}`:"";
   if(!R.length)return H(esc(PJ.nimi||"Projekt"),hint||"Sisesta lõigu algus või vali see kaardil");
   return H(esc(PJ.nimi||"Projekt"),hint||`${big(R.reduce((S,r)=>S+r.t,0))} t materjali koos veoga`,`${big(R.reduce((S,r)=>S+r.pick.total*r.t,0))} €`)}
  if(!target)return H("Objekti asukoht on valimata",K?"Puuduta kaarti, et see määrata":"Sisesta koordinaadid või vali asukoht kaardil");
  const r=res[sel];if(!r)return H("Hinnaga karjääri ei leitud",noPrice.length?`Lähim ilma hinnata: ${esc(noPrice[0].q.nimi)}, ${fmtKm(noPrice[0].km)} km`:COS.size?"Muuda toodet või ettevõtete valikut":"Muuda toodet või fraktsiooni");
- const km=(r.g||r.rt.net?"":"~")+fmtKm(r.road)+" km",ko=sel?`${sel+1}. koht`:sortBy==="cost"?"Odavaim":"Lähim";
- return H(esc(r.q.nimi),K?`${km}. Puuduta kaarti, et muuta asukohta`:`${ko}, ${km} mööda teid`,r.total==null?"hind päringul":`${eur(r.total)} €/t`)}
+ const km=(r.g||r.rt.net?"":"~")+fmtKm(r.road)+" km",c=window.lkOn&&lkOn()?lkCur():null,et=c?lkEtaV(c.p,r.rt):null,ko=sel?`${sel+1}. koht`:sortBy==="cost"?"Odavaim":"Lähim";
+ return H(esc(r.q.nimi),et?`${km}, ${Math.round(et.min)} min, kohal kell ${et.at}`:K?`${km}. Puuduta kaarti, et muuta asukohta`:`${ko}, ${km} mööda teid`,r.total==null?"hind päringul":`${eur(r.total)} €/t`,et)}
 function tCtxH(){
  if(!target)return`<div class="tc1">Sisesta objekti koordinaadid või vali asukoht kaardil.</div><button type="button" class="btn" data-go="kaart">Vali kaardil</button>`;
  const q=num("qty",0),sg=(k,t)=>`<button type="button" data-ts="${k}" aria-pressed="${sortBy===k}">${t}</button>`;
@@ -55,7 +55,7 @@ function tUpd(){const s=$("tStrip");if(!s||!NAR.matches)return;
  $("tOts").textContent=MODE==="proj"?"Projekt":"Otsing";s.innerHTML=tStripH();$("tCtx").innerHTML=MODE==="proj"?"":tCtxH();
  /* uue otsingu tulemust näidatakse algusest; kaardil endal tehtud muudatuse järel jääb kaart paigale */
  const k=MODE==="proj"?"p":vwKey()+"|"+sel;if(k!==VWK){VWK=k;if(VW!=="tulemus")VWY.tulemus=0}
- if(VW==="kaart")VWM=vwKey()}
+ if(VW==="kaart")VWM=vwKey();if(window.lkSee&&VW!==LKV){LKV=VW;lkSee()}}
 function tFit(){const r=res[sel];if(r&&target){map.fitBounds(L.latLngBounds([[target.lat,target.lon],[r.q.lat,r.q.lon],...r.rt.path.flatMap(s=>s.p)]).pad(.2),{maxZoom:13,animate:false});VWM=vwKey()}}
 /* lõigu punktide valimiseks: olemasolevate punktide juurde, tühja projekti puhul jääb kaart nagu oli */
 function tFitSeg(){const P=pjGeom().flatMap(g=>g.b?[g.a,g.b]:[g.a]);if(P.length)map.fitBounds(L.latLngBounds(P).pad(.4),{maxZoom:13,animate:false});VWM=vwKey()}

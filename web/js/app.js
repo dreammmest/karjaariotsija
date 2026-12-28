@@ -278,7 +278,7 @@ function render(){
   ${noPrice.map(x=>`<tr class="np"><td>${esc(x.q.nimi)}<br><span class="tag2">${esc(x.q.kaev||"")}</span></td><td>${x.kind==="päringul"?"toode olemas, hind päringul"+(x.q.riik==="LV"?" (LVM)":"")+`<br><button type="button" class="xbtn pe addp" data-npi="${noPrice.indexOf(x)}">+ Lisa oma hind</button>`:"ainult registri maavara: "+esc(x.q.mat.join(", "))+($("grp").value.startsWith("g")?`<br><button type="button" class="xbtn pe addp" data-npi="${noPrice.indexOf(x)}">+ Lisa oma hind</button>`:"")}</td><td class="km"><span data-u="km">${fmtKm(x.km)}</span>${x.rt.fer.length?`<br><span class="tag2 fer">praam</span>`:""}</td><td class="km" data-l="vedu" data-u="€/t">${eur(x.haul)}</td></tr>`).join("")}
   </tbody></table></div>`;
  }
- o.innerHTML=h;if(window.v2Bind)v2Bind(o);if(window.tUpd)tUpd();
+ o.innerHTML=h;if(window.v2Bind)v2Bind(o);if(window.lkSee)lkSee();if(window.tUpd)tUpd();
  o.querySelectorAll("[data-pid]").forEach(b=>b.onclick=()=>ovEdit(b.closest("li"),+b.dataset.pid));
  /* hinnata tooted: oma hinna lisamine otse tabelist */
  o.querySelectorAll("[data-npi]").forEach(b=>b.onclick=e=>{e.stopPropagation();const x=noPrice[+b.dataset.npi];if(x)priceRow(b.closest("tr"),x.q,x.m)});
@@ -480,7 +480,9 @@ function draw(){
     const m=L.circleMarker([x.q.lat,x.q.lon],{renderer:R,radius:r+2.5,color:acc,weight:2,fillColor:pan,fillOpacity:1});if(window.tTol)tTol(m);
     m.on("click",function(e){L.DomEvent.stopPropagation(e);this.closeTooltip();qClick(x.q)}).bindTooltip(`${esc(x.q.nimi)} · ${x.kind==="päringul"?"toode olemas, hind päringul":"registri maavara: "+esc(x.q.mat.join(", "))} · ${fmtKm(x.km)} km`,{direction:"top",offset:[0,-6]}).addTo(gRes)});
   const b=res[sel];
-  if(b){rl(b,{color:PM?"#fff":MC.edge,weight:7,opacity:.95},true);rl(b,{color:RC,weight:3.6,opacity:1});b.rt.fer.length&&b.rt.path.filter(s=>s.f).forEach(s=>[s.p[0],s.p[s.p.length-1]].forEach(pp=>L.circleMarker(pp,{renderer:R,radius:5,color:MC.fer,weight:2.5,fillColor:MC.fedge,fillOpacity:1,interactive:false}).addTo(gRes)));
+  const gp=b&&baseName==="google"&&window.lkPath?lkPath(b.q):null;
+  if(gp)[{color:MC.edge,weight:7,opacity:.95},{color:RC,weight:3.6,opacity:1}].forEach(s=>L.polyline(gp,{renderer:R,interactive:false,...s}).addTo(gRes));
+  if(b){if(!gp){rl(b,{color:PM?"#fff":MC.edge,weight:7,opacity:.95},true);rl(b,{color:RC,weight:3.6,opacity:1})}!gp&&b.rt.fer.length&&b.rt.path.filter(s=>s.f).forEach(s=>[s.p[0],s.p[s.p.length-1]].forEach(pp=>L.circleMarker(pp,{renderer:R,radius:5,color:MC.fer,weight:2.5,fillColor:MC.fedge,fillOpacity:1,interactive:false}).addTo(gRes)));
     const t=`${b.q.nimi} · ${b.total==null?"hind päringul":eur(b.total)+" €/t"}`;
     LBL={w:lblW(t),m:L.marker([b.q.lat,b.q.lon],{interactive:false,icon:L.divIcon({className:"mbest",html:esc(t),iconSize:null,iconAnchor:[-10,28]})}).addTo(gRes)};lblFix()}
   L.marker(T,{interactive:false,icon:L.divIcon({className:"mtarget",html:'<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M17 1v9M17 24v9M1 17h9M24 17h9" stroke="currentColor" stroke-width="2.5"/></svg>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(gRes);

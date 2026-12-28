@@ -29,7 +29,7 @@ header p{margin:.35rem 0 0;color:var(--muted);max-width:68ch}
 .form{display:grid;gap:14px}
 label.f{display:grid;gap:5px}
 .lbl{font-size:.74rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-select,input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px 11px;width:100%}
+select,input[type=text],input[type=date]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px 11px;width:100%}
 input[type=text]{font-family:var(--f-mono);font-size:.92rem}
 select:focus,input:focus,button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .hint{font-size:.8rem;color:var(--muted)}
