@@ -32,18 +32,21 @@ function oneEnc(o){const c=parseCoord(normalize(o.c||""));if(c.err||!o.g)return 
  const q=svNum(o.q,"");if(q)add("kogus",q);if(CRUSH.includes(gi)&&+o.la)add("la",o.la);if(SANDG.includes(gi)&&o.pe)add("pesu",o.pe);
  const r=svNum(o.r,"0.2"),l=svNum(o.l,"25");if(r!=="0.2")add("vedu",r);if(l!=="25")add("koorem",l);
  if(o.s==="dist")add("jarjestus","lahim");if(o.v===false)add("luba","koik");if(o.n)add("hinnata","1");if(o.lv===false)add("lati","0");
+ if(o.co&&o.co.length)add("ettevote",[...o.co].sort().join(","));
  return P.join("&")}
 function oneDec(str){const p=new URLSearchParams(str),k=(p.get("koht")||"").split(",").map(Number);if(k.length!==2||!k.every(isFinite))return null;
  const c=k[0].toFixed(5)+", "+k[1].toFixed(5);if(parseCoord(c).err)return null;
  const t=p.get("toode")||"",gi=GSL.indexOf(t),m=EXTRA.find(x=>"maavara-"+svSlug(x)===t);if(gi<0&&!m)return null;
  return{g:gi>=0?"g"+gi:"m:"+m,f:svFr(p.get("fr")),c,q:svNum(p.get("kogus"),""),la:svIn(p.get("la"),LAV,"0"),pe:svIn(p.get("pesu"),PEV,""),r:svNum(p.get("vedu"),"0.20"),l:svNum(p.get("koorem"),"25"),
-  s:p.get("jarjestus")==="lahim"?"dist":"cost",v:p.get("luba")!=="koik",n:p.get("hinnata")==="1",lv:p.get("lati")!=="0"}}
+  s:p.get("jarjestus")==="lahim"?"dist":"cost",v:p.get("luba")!=="koik",n:p.get("hinnata")==="1",lv:p.get("lati")!=="0",co:coKnown((p.get("ettevote")||"").split(","))}}
+/* mitu lingis nimetatud ettevõtet siin andmebaasis enam ei ole */
+const coLost=a=>{const x=a.filter(Boolean),n=x.length-coKnown(x).length;return!n?"":n===x.length?` Lingis valitud ettevõt${n===1?"et":"teid"} andmebaasis enam ei ole, näidatud on kõik ettevõtted.`:` ${n} lingis valitud ettevõtet andmebaasis enam ei ole.`};
 
 /* projekt <-> lühike kuju; lahti pakkides võetakse ainult tuntud väljad ja antakse uued sisemised tunnused */
 const svS=v=>String(v??"");
-function pjPack(o){const ix=new Map();return{v:1,n:svS(o.nimi),o:o.opt||"seg",r:svS(o.rate),l:svS(o.load),k:o.valid===false?0:1,e:o.lv===false?0:1,d:svS(o.dur),w:svS(o.trucks),t:svS(o.days),
+function pjPack(o){const ix=new Map(),cs=[...(o.co||COS)].sort(),co=cs.length?{f:cs}:{};return{v:1,n:svS(o.nimi),o:o.opt||"seg",r:svS(o.rate),l:svS(o.load),k:o.valid===false?0:1,e:o.lv===false?0:1,d:svS(o.dur),w:svS(o.trucks),t:svS(o.days),
  s:o.segs.map((s,i)=>[svS(s.nimi),svS(s.a),svS(s.b),svS(s.len),svS(s.B),s.layers.map((L,j)=>{ix.set(s.id+"|"+L.id,[i,j]);return[GSL[+L.g]||"",svS(L.f),svS(L.la||"0"),svS(L.pe),svS(L.h),svS(L.w),svS(L.rho),svS(L.k)]})]),
- p:Object.entries(o.pick||{}).filter(([k])=>ix.has(k)).map(([k,id])=>[...ix.get(k),+id])}}
+ p:Object.entries(o.pick||{}).filter(([k])=>ix.has(k)).map(([k,id])=>[...ix.get(k),+id]),...co}}
 function pjUnpack(d){if(!d||d.v!==1||!Array.isArray(d.s)||!d.s.length||d.s.length>400)return null;
  const tx=(v,n)=>svS(v).replace(/[\u0000-\u001f]+/g," ").slice(0,n),nu=v=>/^[\d.,]{0,12}$/.test(svS(v).trim())?svS(v).trim():"",M=new Map();let miss=0;
  const segs=d.s.filter(s=>Array.isArray(s)&&Array.isArray(s[5])).map((s,i)=>{const id=uid(),layers=[];
@@ -54,12 +57,12 @@ function pjUnpack(d){if(!d||d.v!==1||!Array.isArray(d.s)||!d.s.length||d.s.lengt
  const o={nimi:tx(d.n,120),opt:svIn(d.o,["seg","one","cap"],"seg"),rate:nu(d.r)||"0.20",load:nu(d.l)||"25",valid:d.k!==0,lv:d.e!==0,segs,pick:{}};
  [["dur","d"],["trucks","w"],["days","t"]].forEach(([k,x])=>{if(nu(d[x]))o[k]=nu(d[x])});
  (Array.isArray(d.p)?d.p:[]).forEach(x=>{const k=Array.isArray(x)&&M.get(x[0]+","+x[1]);if(k&&Number.isInteger(x[2]))o.pick[k]=x[2]});
- o.miss=miss;return o}
+ o.miss=miss;o.co=coKnown(d.f);return o}
 const pjEmpty=o=>!o.nimi&&o.segs.every(s=>!s.a&&!s.b&&!s.len);
 
 /* ---------- enda sisestatud hinnad lingis (ainult saatja valikul) ---------- */
 /* ok(p): kas hind puudutab seda otsingut või projekti; muid enda hindu link ei avalda */
-const svOk=m=>m==="one"?p=>matching(p.q).includes(p):p=>PJ.segs.some(s=>s.layers.some(L=>matchP(p.q,L).includes(p)));
+const svOk=m=>m==="one"?p=>coOk(p.q)&&matching(p.q).includes(p):p=>coOk(p.q)&&PJ.segs.some(s=>s.layers.some(L=>matchP(p.q,L).includes(p)));
 function svPrices(m){const ok=svOk(m),H=[],U=[];
  Object.keys(OV).forEach(id=>{const p=PIDX.get(+id),o=OV[id];if(p&&ok(p))H.push([+id,p.q.id,GSL[p.g],p.nf,o.p,o.d])});
  OWN.forEach(o=>{const p=PIDX.get(o.id);if(p&&ok(p))U.push([o.q,GSL[o.g],o.fr||"",o.la||"",o.pe||"",o.p,o.d])});
@@ -95,10 +98,10 @@ function svPut(m,n,d,auto){svLoad();const i=SV.findIndex(x=>x.m===m&&x.n===n),ol
  const x={m,n,t:new Date().toISOString(),d};if(auto)x.a=1;SV.unshift(x);
  if(auto)SV.filter(z=>z.a).slice(5).forEach(z=>SV.splice(SV.indexOf(z),1));
  const ok=svStore();if(!ok)SV.shift();svRender();return{ok,old}}
-function svMeta(x){const dt=svDay(x.t);
- if(x.m==="proj"){const s=Array.isArray(x.d.s)?x.d.s:[],k=s.reduce((S,z)=>S+(Array.isArray(z[5])?z[5].length:0),0);return`Projekt · ${svPl(s.length,"lõik","lõiku")}, ${svPl(k,"kiht","kihti")} · ${dt}`}
+function svMeta(x){const dt=svDay(x.t),only=a=>a&&a.length?` · ${a.length>1?svPl(a.length,"","ettevõtet"):COX.get(a[0]).n}`:"";
+ if(x.m==="proj"){const s=Array.isArray(x.d.s)?x.d.s:[],k=s.reduce((S,z)=>S+(Array.isArray(z[5])?z[5].length:0),0);return`Projekt · ${svPl(s.length,"lõik","lõiku")}, ${svPl(k,"kiht","kihti")}${only(coKnown(x.d.f))} · ${dt}`}
  const o=oneDec(x.d);if(!o)return dt;const g=o.g[0]==="g"?String(G[+o.g.slice(1)]).split(" / ")[0]:o.g.slice(2);
- return`${g}${o.f?" "+o.f:""}${o.q?" · "+big(+o.q)+" t":""} · ${o.c} · ${dt}`}
+ return`${g}${o.f?" "+o.f:""}${o.q?" · "+big(+o.q)+" t":""} · ${o.c}${only(o.co)} · ${dt}`}
 function svRender(){const b=$("svList");if(!b)return;b.hidden=!SV.length&&!svUndo;$("svCnt").textContent=SV.length;
  $("svItems").innerHTML=SV.map((x,i)=>`<li><button type="button" class="svo" data-svo="${i}"><b>${esc(x.n)}</b><span class="tag2">${esc(svMeta(x))}</span></button><button type="button" class="xbtn" data-svd="${i}" title="Kustuta" aria-label="Kustuta ${esc(x.n)}">✕</button></li>`).join("")}
 function svMsg(h){const m=$("svMsg");if(m)m.innerHTML=h||""}
@@ -114,7 +117,7 @@ function pjGuard(nw){if(!PJ||pjEmpty(PJ))return null;const d=pjPack(PJ),k=JSON.s
 /* telefonis avaneb tulemuse vaade, arvutis keritakse tulemuseni; link=1: leht avati jagamislingiga */
 const svGo=(e,link)=>{if(window.tGo&&tGo(link))return;try{e.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}catch(_){}};
 function oneOpen(o){stSet(o);if(PJ.load!==$("load").value){PJ.load=$("load").value;PRES=null;pjSave()}attrUI();$("ex").hidden=true;AUTOFIT=true;lastKey="";if(MODE!=="one")setMode("one");else run()}
-function pjOpen(o){delete o.miss;PJ=o;PRES=null;LASTC=null;$("load").value=PJ.load;store();pjSave();pjPanel();setMode("proj");pjFit()}
+function pjOpen(o){COS=new Set(o.co);coSync();delete o.miss;delete o.co;PJ=o;PRES=null;LASTC=null;$("load").value=PJ.load;store();pjSave();pjPanel();setMode("proj");pjFit()}
 function svOpen(x){$("svNote").hidden=true;s2Own();
  if(x.m==="one"){const o=oneDec(x.d);if(!o){svMsg("Seda salvestust ei õnnestunud avada.");return}oneOpen(o);SVCUR.one=x.n;$("svList").open=false;svGo($("out"));return}
  const o=pjUnpack(x.d);if(!o){svMsg("Seda salvestust ei õnnestunud avada.");return}
@@ -202,11 +205,12 @@ async function svHash(){const h=location.hash.slice(1);if(!/(^|&)(koht|projekt)=
  try{let n=0,msg,acts=[];
   if(P.has("projekt")){const d=await zDec(P.get("projekt")),o=pjUnpack(d);if(!o)throw new Error("tundmatu kuju");
    const miss=o.miss,c=pjGuard(o);s2Link(...(Array.isArray(d.S)?d.S:[]));n=lpApply(d.h,d.u);pjOpen(o);try{localStorage.setItem(SVA,JSON.stringify(pjPack(PJ)))}catch(e){}
-   msg=`Projekt${o.nimi?` „${esc(o.nimi)}“`:""} avati lingist.${c?` Sinu enda pooleli projekt on alles „Salvestatud“ all: „${esc(c)}“.`:""}${miss?` ${svPl(miss,"kiht jäi","kihti jäi")} välja, sest seda materjali siin ei ole.`:""}`}
+   msg=`Projekt${o.nimi?` „${esc(o.nimi)}“`:""} avati lingist.${c?` Sinu enda pooleli projekt on alles „Salvestatud“ all: „${esc(c)}“.`:""}${miss?` ${svPl(miss,"kiht jäi","kihti jäi")} välja, sest seda materjali siin ei ole.`:""}${coLost(Array.isArray(d.f)?d.f.map(String):[])}`}
   else{const o=oneDec(h);if(!o)throw new Error("tundmatu kuju");const prev=oneEnc(stGet()),same=prev===SV0||prev===oneEnc(o);
    s2Link(P.get("toopaev"),P.get("laadimine"),P.get("veokeid"));if(P.has("hinnad")){try{const a=jDec(P.get("hinnad"));n=lpApply(a[0],a[1])}catch(e){}}
    oneOpen(o);SVCUR.one="";msg="Otsing avati lingist.";
    if(o.f&&$("fr").value!==o.f)msg+=` Fraktsiooni ${esc(o.f)} andmebaasis enam ei ole, näidatud on kõik fraktsioonid.`;
+   msg+=coLost((P.get("ettevote")||"").split(","));
    if(prev&&!same)acts.push(["Taasta minu eelmine otsing",()=>{$("svNote").hidden=true;s2Own();oneOpen(oneDec(prev))}])}
   if(n){msg+=` <span id="lpNote">Kaasa tuli ${svPl(n,"saatja sisestatud hind","saatja sisestatud hinda")} (märge „hind lingist“). ${n===1?"See kehtib":"Need kehtivad"}, kuni lehe sulged.</span>`;
    acts.unshift([n===1?"Jäta hind alles":"Jäta hinnad alles",lpKeep],[n===1?"Eemalda hind":"Eemalda hinnad",lpDrop])}

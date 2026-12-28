@@ -1,5 +1,8 @@
 """Andmebaasist (karjaarid.db) veebilehe andmed: DATA (tootegrupid, karjäärid, tooted, praamid) ja VARU (maavaravarud)."""
-import json, sqlite3
+import json, os, sqlite3, sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import ettevotted  # noqa: E402
 
 GRUPID = ["Täiteliiv / looduslik liiv", "Ehitusliiv / sõelutud liiv", "Looduslik kruus / kruusliiv", "Sõelutud kruus",
           "Purustatud kruus", "Kruuskillustik", "Paekillustik / lubjakivi", "Sõelmed", "Muld / pinnas", "Kivid / veeris / muu"]
@@ -37,7 +40,9 @@ def data(db):
         Q.append([kid, r[1], r[2], mat.get(kid, []), r[3], r[4], r[5], r[6], r[7], r[8], P.get(kid, []), r[9] or "EE", r[10], r[11] or "MA"] + ([r[12]] if r[12] else []))
     F = [list(r) for r in c.execute("SELECT id, nimi, tsoon_a, sadam_a, lat_a, lon_a, tsoon_b, sadam_b, lat_b, lon_b, km, minutid, "
                                     "pilet_eur_km_ga, pileti_koosseis, allikas FROM praamiliin ORDER BY rowid")]
-    return {"G": GRUPID, "S": S.v, "N": N.v, "O": O.v, "Q": Q, "F": F}
+    # ettevõtted: [tunnus, nimi, karjääride id-d]
+    E = [[t, x["nimi"], sorted(x["id"])] for t, x in sorted(ettevotted.loend(c).items())]
+    return {"G": GRUPID, "S": S.v, "N": N.v, "O": O.v, "Q": Q, "F": F, "E": E}
 
 
 def varu(db):

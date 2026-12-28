@@ -44,7 +44,7 @@ function tStripH(){const K=VW==="kaart";
   if(!R.length)return H(esc(PJ.nimi||"Projekt"),hint||"Sisesta lõigu algus või vali see kaardil");
   return H(esc(PJ.nimi||"Projekt"),hint||`${big(R.reduce((S,r)=>S+r.t,0))} t materjali koos veoga`,`${big(R.reduce((S,r)=>S+r.pick.total*r.t,0))} €`)}
  if(!target)return H("Objekti asukoht on valimata",K?"Puuduta kaarti, et see määrata":"Sisesta koordinaadid või vali asukoht kaardil");
- const r=res[sel];if(!r)return H("Hinnaga karjääri ei leitud",noPrice.length?`Lähim ilma hinnata: ${esc(noPrice[0].q.nimi)}, ${fmtKm(noPrice[0].km)} km`:"Muuda toodet või fraktsiooni");
+ const r=res[sel];if(!r)return H("Hinnaga karjääri ei leitud",noPrice.length?`Lähim ilma hinnata: ${esc(noPrice[0].q.nimi)}, ${fmtKm(noPrice[0].km)} km`:COS.size?"Muuda toodet või ettevõtete valikut":"Muuda toodet või fraktsiooni");
  const km=(r.g||r.rt.net?"":"~")+fmtKm(r.road)+" km",ko=sel?`${sel+1}. koht`:sortBy==="cost"?"Odavaim":"Lähim";
  return H(esc(r.q.nimi),K?`${km}. Puuduta kaarti, et muuta asukohta`:`${ko}, ${km} mööda teid`,r.total==null?"hind päringul":`${eur(r.total)} €/t`)}
 function tCtxH(){

@@ -44,8 +44,8 @@ function pmUpdate(){
  if(!pmOn()){pmClear();pmLegend("");return}
  if(!NETD){pmLegend("Distantsikaart: teedevõrk laadib…");return}
  const v=$("grp").value,valid=$("valid").checked,lv=$("lv").checked,src=[];
- Q.forEach(q=>{if(valid&&!live(q))return;if(!lv&&q.riik==="LV")return;if(q.nn<0||!pmHas(q))return;src.push({n:q.nn,w:q.nd*ROADF*1000,q})});
- if(!src.length){pmClear();pmLegend("Seda toodet pole üheski karjääris. Lülita sisse „Näita ka hinnata karjääre“ või muuda valikut.");return}
+ Q.forEach(q=>{if(valid&&!live(q))return;if(!lv&&q.riik==="LV")return;if(!coOk(q)||q.nn<0||!pmHas(q))return;src.push({n:q.nn,w:q.nd*ROADF*1000,q})});
+ if(!src.length){pmClear();pmLegend(COS.size?"Valitud ettevõtetel seda toodet ei ole.":"Seda toodet pole üheski karjääris. Lülita sisse „Näita ka hinnata karjääre“ või muuda valikut.");return}
  const {dist,own}=netNearest(src),{lat0,lat1,lon0,lon1,y0,y1,NC,NRW,K}=PMB,M=pmMask(),iy=y=>(2*Math.atan(Math.exp(y))-Math.PI/2)*180/Math.PI;
  const V=new Float32Array(NC*NRW).fill(NaN),O=new Int32Array(NC*NRW).fill(-1),vals=[];
  for(let r=0;r<NRW;r++){const la=iy(y1-(r+.5)/NRW*(y1-y0));for(let c=0;c<NC;c++){const nn=NETD.near(la,lon0+(c+.5)/NC*(lon1-lon0),6);
@@ -61,7 +61,7 @@ function pmUpdate(){
  pmClear();PMLAY=L.imageOverlay(cv.toDataURL("image/png"),[[lat0,lon0],[lat1,lon1]],{pane:"pmP",opacity:.88,interactive:false,className:"pmimg"}).addTo(map);
  PMG={V,O,S,src};
  const g=v.startsWith("g")?G[+v.slice(1)]+($("fr").value?" "+$("fr").value:""):v.slice(2);
- pmLegend(`<span class="pmt">Kaugus mööda teid lähima karjäärini, km: <b>${esc(g)}</b> (${src.length} karjääri, ka hind päringul)</span>
+ pmLegend(`<span class="pmt">Kaugus mööda teid lähima karjäärini, km: <b>${esc(g)}</b> (${src.length} karjääri${COS.size?" valitud ettevõtetelt":""}, ka hind päringul)</span>
   <span class="pmscale" role="img" aria-label="Värviskaala: hele ${S[0]} km kuni punane ${S[S.length-1]} km"><i style="background:linear-gradient(90deg,${PMRAMP.map(c=>`rgb(${c})`).join(",")})"></i><span class="pmticks">${S.map((x,i)=>`<span>${i===0?"≤ ":i===S.length-1?"≥ ":""}${x}</span>`).join("")}</span></span>
   <span class="pmv" id="pmVal">${pmRest()}</span>`)}
 function pmMode(m){const b=$("pmBtn");if(b)b.disabled=m==="proj";if(m==="proj"){pmClear();const l=$("pmLeg");if(l)l.hidden=true}}

@@ -20,3 +20,16 @@ print("projekt json", r["kokku"], r["read"][0]["karjaar"], r["hoiatused"])
 x = c.post("/api/projekt/xlsx", json={"csv": csv})
 print("xlsx", x.status_code, len(x.content), x.headers["content-type"][:40])
 print("tooted", [t["toode"] for t in c.get("/api/tooted").json()][:3])
+# ettevõtete valik: ainult valitud ettevõtte karjäärid ja hinnad samad mis ilma valikuta
+o = {"lat": 59.18, "lon": 25.17, "toode": "Purustatud kruus", "fraktsioon": "0/32", "top": 200}
+koik = {x["karjaar_id"]: x["kokku"] for x in c.post("/api/otsi", json=o).json()["tulemused"]}
+trev = c.post("/api/otsi", json={**o, "ettevotted": ["trev-2-grupp"]}).json()["tulemused"]
+assert trev and all(koik[x["karjaar_id"]] == x["kokku"] for x in trev) and len(trev) < len(koik)
+kaks = c.post("/api/otsi", json={**o, "ettevotted": ["trev-2-grupp", "moreen"]}).json()["tulemused"]
+assert {x["karjaar_id"] for x in trev} <= {x["karjaar_id"] for x in kaks}
+assert c.post("/api/otsi", json={**o, "ettevotted": ["banaan"]}).status_code == 422
+e = c.get("/api/ettevotted").json()
+r = c.post("/api/projekt", json={"csv": csv, "ettevotted": ["Eesti Killustik", "Moreen"]}).json()
+m = {x["myyja"] for x in r["read"] if x["karjaar"]}
+assert m and m <= {"Eesti Killustik OÜ", "OÜ Moreen"} and r["kokku"]["kokku"] > 0, m
+print("ettevõtted", len(e), e[0], "| TREV-2:", len(trev), "karjääri", len(koik), "seast |", r["kokku"])

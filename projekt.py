@@ -30,6 +30,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import ettevotted  # noqa: E402
 from leia_karjaar import DB, TEGUR, Praamid, tuh, varu, google_teekonnad, hav, hinna_vanus, loe_koordinaadid, loe_voti, norm_fr, vana_hind  # noqa: E402
 
 GRUPID = ["Täiteliiv / looduslik liiv", "Ehitusliiv / sõelutud liiv", "Looduslik kruus / kruusliiv", "Sõelutud kruus",
@@ -289,6 +290,8 @@ def kirjuta_xlsx(valja, nimi, read, a, hoiatus, google_viga, voti):
                 else "Hinnang: linnulend × 1,3, saartele läbi sadamate koos praamipiletiga"))
     par = [("Karjääri valik", "Üks karjäär iga materjali kohta" if a.uks_karjaar else "Odavaim iga lõigu jaoks"),
            ("Veokulu €/t·km", a.veokulu), ("Veoki koorem t", a.koorem), ("Teekond", tk)]
+    if getattr(a, "ettevote", None):
+        par.append(("Ainult ettevõtted", ", ".join(a.ettevote)))
     for i, (k, v) in enumerate(par):
         S.cell(4 + i, 1, k).font = Font(color="6B7570")
         S.cell(4 + i, 2, v).alignment = Alignment(horizontal="left")
@@ -296,7 +299,7 @@ def kirjuta_xlsx(valja, nimi, read, a, hoiatus, google_viga, voti):
     tots = [("Materjal", f"=SUMPRODUCT({L_}J2:J{last},{L_}Q2:Q{last})", EUR0),
             ("Vedu", f"=SUMPRODUCT({L_}J2:J{last},{L_}R2:R{last})", EUR0),
             ("KOKKU", f"={L_}T{T}", EUR0), ("Kogus t", f"={L_}J{T}", INT),
-            ("Veokoormaid (ligikaudu)", f"=SUMPRODUCT(ROUNDUP({L_}J2:J{last}/B7,0))", INT)]
+            ("Veokoormaid (ligikaudu)", f"=SUMPRODUCT(ROUNDUP({L_}J2:J{last}/B6,0))", INT)]
     for i, (k, f, fmt) in enumerate(tots):
         S.cell(10 + i, 1, k).font = Font(bold=True)
         c = S.cell(10 + i, 2, f)
@@ -357,14 +360,17 @@ def kirjuta_xlsx(valja, nimi, read, a, hoiatus, google_viga, voti):
 
 
 def arvuta(db, pr, loigud, a, voti=None, hoiatus=None):
-    """Projekti arvutus: iga lõigu ja kihi kogus ning odavaim karjäär (a: veokulu, koorem, uks_karjaar, ilma_lati, kandidaate).
-    Tagastab (read, hoiatus, google_viga)."""
+    """Projekti arvutus: iga lõigu ja kihi kogus ning odavaim karjäär (a: veokulu, koorem, uks_karjaar, ilma_lati, kandidaate,
+    soovi korral ettevote = ettevõtete nimed). Tagastab (read, hoiatus, google_viga)."""
     today = datetime.date.today().isoformat()
     tooted = db.execute("""SELECT k.id, k.nimi, k.lat, k.lon, COALESCE(k.tsoon,'MA'), t.tootegrupp, t.toode, t.fraktsioon,
                                   t.hind_eur_t, t.operaator, t.la_klass, t.pesu, t.allikas, t.hind_kuupaev
                            FROM toode t JOIN karjaar k ON k.id = t.karjaar_id
                            WHERE t.hind_eur_t IS NOT NULL AND coalesce(k.luba_kuni,'9999-12-31') >= ? AND (? = 0 OR k.riik = 'EE')""",
                         (today, 1 if a.ilma_lati else 0)).fetchall()
+    lubatud = ettevotted.vali(db, getattr(a, "ettevote", None))
+    if lubatud is not None:
+        tooted = [t for t in tooted if t[0] in lubatud]
     gi_of = {g: i for i, g in enumerate(GRUPID)}
 
     def sobib(t, L):
@@ -465,6 +471,8 @@ def main():
     p.add_argument("--koorem", type=float, default=25.0, help="veoki koorem t, vaikimisi 25")
     p.add_argument("--uks-karjaar", action="store_true", help="üks karjäär iga materjali kohta (vähem tarnijaid)")
     p.add_argument("--ilma-lati", action="store_true", help="jäta Läti karjäärid välja")
+    p.add_argument("--ettevote", action="append", metavar="NIMI",
+                   help="ainult selle ettevõtte karjäärid (nimi või osa nimest, nt TREV-2; mitme jaoks korda või eralda komaga)")
     p.add_argument("--ilma-google", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--kandidaate", type=int, default=8, help=argparse.SUPPRESS)
     p.add_argument("--valja", help="tulemuse fail (.xlsx või .csv; vaikimisi <projekt>_tulemus.xlsx, kui openpyxl on olemas)")

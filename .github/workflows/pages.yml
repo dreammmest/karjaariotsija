@@ -26,6 +26,7 @@ jobs:
       - name: Ehita leht andmebaasist
         env:
           KARJAAR_API_URL: ${{ vars.KARJAAR_API_URL }}
+          GOOGLE_MAPS_KEY: ${{ secrets.GOOGLE_MAPS_KEY }}   # Google'i kaardi võti, võib puududa (README)
         run: python build/build.py
       - uses: actions/upload-pages-artifact@v3
         with:

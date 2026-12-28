@@ -4,7 +4,7 @@
                                       dist/karjaariotsija.html (üks fail arvutisse)
                                       dist/karjaariotsija_artifact.html (üks fail Claude'i lehe jaoks)
 GitHub Actions käivitab selle iga muudatuse järel (.github/workflows/pages.yml)."""
-import base64, json, os, shutil, sys
+import base64, hashlib, json, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "build"))
@@ -15,7 +15,9 @@ DIST = os.path.join(ROOT, "dist")
 DB = os.path.join(ROOT, "karjaarid.db")
 NET = os.path.join(ROOT, "teedevork.bin.gz")
 MNOTE_LOCAL = "Kaardi- ja satelliidikiht töötavad arvutisse salvestatud failis (karjaariotsija.html). Siin veebilehel blokeerib turvapiirang välised kaardipildid."
-MNOTE_ART = ("Kaardi-, satelliidi- ja mäeeraldiste kiht töötavad avalikul veebilehel (dreammmest.github.io/karjaariotsija) ja arvutisse "
+# laadimise järjekord; failidel on ühine globaalne skoop
+SKRIPTID = ["app", "distantsikaart", "lisad", "ettevotted", "google", "telefon", "salvestus"]
+MNOTE_ART = ("Kaardi-, satelliidi-, Google'i ja mäeeraldiste kiht töötavad avalikul veebilehel (dreammmest.github.io/karjaariotsija) ja arvutisse "
              "salvestatud failis. Siin blokeerib turvapiirang välised kaardipildid.")
 
 
@@ -37,35 +39,50 @@ def andmed():
     return data, varu, seis, geo, js
 
 
-def leht(mall, css_tag, scripts, local, mnote, artifact=False):
+def leht(mall, css_tag, scripts, algus, mnote):
     s = mall.replace("<!--CSS-->", css_tag).replace("<!--SCRIPTS-->", scripts).replace("<!--MNOTE-->", mnote)
-    s = s.replace("<!--LOCAL-->\n", "<script>window.LOCAL=true</script>\n" if local else "")
-    return s
+    return s.replace("<!--LOCAL-->\n", f"<script>{algus}</script>\n" if algus else "")
+
+
+def google_voti():
+    """Google'i kaardi API võti (GitHubi saladus GOOGLE_MAPS_KEY). Läheb ainult avalikule veebilehele, mitte üksikfailidesse."""
+    v = os.environ.get("GOOGLE_MAPS_KEY", "").strip()
+    if v and not re.fullmatch(r"[A-Za-z0-9_-]{30,60}", v):
+        print("HOIATUS: GOOGLE_MAPS_KEY ei ole API võtme kujul, leht ehitatakse ilma selleta.")
+        return ""
+    return v
 
 
 def main():
-    mall, css, app, dk, lisad, tel, salv = loe("index.html"), loe("css", "style.css") + loe("css", "lisad.css"), loe("js", "app.js"), loe("js", "distantsikaart.js"), loe("js", "lisad.js"), loe("js", "telefon.js"), loe("js", "salvestus.js")
+    mall, css = loe("index.html"), loe("css", "style.css") + loe("css", "lisad.css")
+    skriptid = {n: loe("js", n + ".js") for n in SKRIPTID}
     data, varu, seis, geo, datajs = andmed()
     net = open(NET, "rb").read()
+    logo = loe("img", "google-maps.svg")
     site = os.path.join(DIST, "site")
     shutil.rmtree(site, ignore_errors=True)
     os.makedirs(os.path.join(site, "data"))
-    shutil.copytree(os.path.join(WEB, "css"), os.path.join(site, "css"))
-    shutil.copytree(os.path.join(WEB, "js"), os.path.join(site, "js"))
+    for k in ("css", "js", "img"):
+        shutil.copytree(os.path.join(WEB, k), os.path.join(site, k))
     open(os.path.join(site, "data", "data.js"), "w", encoding="utf-8").write(datajs)
     open(os.path.join(site, "data", "karjaarid.json"), "w", encoding="utf-8").write(j({"DATA": data, "VARU": varu, "VARUSEIS": seis}))
     shutil.copy(os.path.join(WEB, "data", "geo.json"), os.path.join(site, "data", "geo.json"))
     open(os.path.join(site, "data", "teedevork.dat"), "wb").write(net)
     open(os.path.join(site, ".nojekyll"), "w").close()
+    # versioon failide aadressis, et brauser ei võtaks pärast uuendust osa faile vahemälust
+    v = hashlib.sha1("".join([css, datajs, *skriptid.values()]).encode()).hexdigest()[:8]
+    voti = google_voti()
+    algus = 'window.LOCAL=true;window.GLOGO="img/google-maps.svg"' + (f";window.GOOGLE_KEY={j(voti)}" if voti else "")
     open(os.path.join(site, "index.html"), "w", encoding="utf-8").write(leht(
-        mall, '<link rel="stylesheet" href="css/style.css">\n<link rel="stylesheet" href="css/lisad.css">', '<script src="data/data.js"></script>\n<script src="js/app.js"></script>\n<script src="js/distantsikaart.js"></script>\n<script src="js/lisad.js"></script>\n<script src="js/telefon.js"></script>\n<script src="js/salvestus.js"></script>',
-        True, MNOTE_LOCAL))
+        mall, "\n".join(f'<link rel="stylesheet" href="css/{n}.css?v={v}">' for n in ("style", "lisad")),
+        "\n".join(f'<script src="{p}.js?v={v}"></script>' for p in ["data/data", *(f"js/{n}" for n in SKRIPTID)]), algus, MNOTE_LOCAL))
     # üksikfailid
-    inline = f"<script>\n{datajs}const NETB64=\"{base64.b64encode(net).decode()}\";\n</script>\n<script>\n{app}</script>\n<script>\n{dk}</script>\n<script>\n{lisad}</script>\n<script>\n{tel}</script>\n<script>\n{salv}</script>"
+    inline = f"<script>\n{datajs}const NETB64=\"{base64.b64encode(net).decode()}\";\n</script>\n" + "\n".join(f"<script>\n{x}</script>" for x in skriptid.values())
+    logo64 = base64.b64encode(logo.encode()).decode()
     open(os.path.join(DIST, "karjaariotsija.html"), "w", encoding="utf-8").write(
-        leht(mall, f"<style>\n{css}</style>", inline, True, MNOTE_LOCAL))
+        leht(mall, f"<style>\n{css}</style>", inline, f'window.LOCAL=true;window.GLOGO="data:image/svg+xml;base64,{logo64}"', MNOTE_LOCAL))
     open(os.path.join(DIST, "karjaariotsija_artifact.html"), "w", encoding="utf-8").write(
-        leht(mall, f"<style>\n{css}</style>", inline, False, MNOTE_ART, artifact=True))
+        leht(mall, f"<style>\n{css}</style>", inline, "", MNOTE_ART))
     print(f"valmis: {len(data['Q'])} karjääri, {sum(len(q[10]) for q in data['Q'])} toodet, varud {len(varu)} karjääril (seis {seis})")
     for root, _, files in os.walk(DIST):
         for f in files:

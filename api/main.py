@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+import ettevotted  # noqa: E402
 import leia_karjaar as lk  # noqa: E402
 import projekt as pj  # noqa: E402
 
@@ -37,6 +38,17 @@ def _grupp(t):
     return pj.GRUPID[g]
 
 
+def _ettevotted(nimed):
+    try:
+        return ettevotted.vali(_db, nimed)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
+ETTEVOTTED = Field(default_factory=list, description="ainult nende ettevõtete karjäärid (tunnus või osa nimest); tühi = kõik",
+                   examples=[["trev-2-grupp"]])
+
+
 class Otsing(BaseModel):
     lat: float = Field(..., examples=[59.18])
     lon: float = Field(..., examples=[25.17])
@@ -49,6 +61,7 @@ class Otsing(BaseModel):
     koorem: float = 25.0
     lahim: bool = False
     ilma_lati: bool = False
+    ettevotted: List[str] = ETTEVOTTED
     top: int = 20
 
 
@@ -78,6 +91,7 @@ class Projekt(BaseModel):
     koorem: float = 25.0
     uks_karjaar: bool = False
     ilma_lati: bool = False
+    ettevotted: List[str] = ETTEVOTTED
 
 
 @app.get("/api/tervis")
@@ -95,12 +109,19 @@ def tooted():
     return out
 
 
+@app.get("/api/ettevotted")
+def ettevotete_loend():
+    return [{"tunnus": t, "nimi": x["nimi"], "karjaare": len(x["id"])}
+            for t, x in sorted(ettevotted.loend(_db).items(), key=lambda z: (-len(z[1]["id"]), z[0]))]
+
+
 @app.post("/api/otsi")
 def otsi(o: Otsing):
     toode = _grupp(o.toode)
     fr = lk.norm_fr(o.fraktsioon) if o.fraktsioon else ""
     with _lock:
-        read, paringul, la_teadmata, tz = lk.otsi(_db, _pr, toode, fr, o.lat, o.lon, o.la, o.pesu or None, o.veokulu, o.koorem, o.ilma_lati)
+        read, paringul, la_teadmata, tz = lk.otsi(_db, _pr, toode, fr, o.lat, o.lon, o.la, o.pesu or None, o.veokulu, o.koorem,
+                                                  o.ilma_lati, _ettevotted(o.ettevotted))
         read.sort(key=(lambda r: r[10]) if o.lahim else (lambda r: r[0]))
         tul = []
         for kokku, km, hind, vedu, nimi, t, op, qlat, qlon, src, tee, minutid, hinnang, rt in read[: max(1, min(o.top, 200))]:
@@ -139,8 +160,9 @@ def _loigud(p: Projekt):
 def _arvuta(p: Projekt):
     loigud, hoiatus = _loigud(p)
     a = SimpleNamespace(veokulu=p.veokulu, koorem=p.koorem, uks_karjaar=p.uks_karjaar, ilma_lati=p.ilma_lati, kandidaate=0,
-                        ilma_google=True)
+                        ilma_google=True, ettevote=p.ettevotted)
     with _lock:
+        _ettevotted(p.ettevotted)        # tundmatu nimi annab veateate 422
         read, hoiatus, _ = pj.arvuta(_db, _pr, loigud, a, None, hoiatus)
     return read, hoiatus, a
 

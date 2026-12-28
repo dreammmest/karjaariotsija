@@ -33,6 +33,12 @@
       </div>
       <div class="row"><button type="button" class="linkbtn" id="s2Reset">Taasta vaikeväärtused</button></div>
     </div></details>
+    <details class="s2box" id="coBox"><summary>Ettevõtted: <span id="coSum">kõik</span></summary><div class="cof">
+      <div class="cosel" id="coSel"></div>
+      <input type="text" id="coFind" placeholder="Otsi ettevõtet, nt TREV-2" aria-label="Otsi ettevõtet" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="colist" id="coList" role="group" aria-label="Kaevandavad ettevõtted"></div>
+      <p class="hint" id="coMsg" role="status"></p>
+    </div></details>
     <form class="form" id="frm" autocomplete="off">
       <div class="two">
         <label class="f fgrp"><span class="lbl">Toode</span><select id="grp"></select></label>
@@ -83,11 +89,11 @@
   </section>
   <section class="panel mapp">
     <div class="maphead"><span class="lbl">Karjäärid kaardil</span>
-      <div class="mtools"><span id="layers" role="group" aria-label="Kaardikiht"><button type="button" data-l="kontuur" aria-pressed="true">Kontuur</button><button type="button" data-l="kaart" aria-pressed="false">Kaart</button><button type="button" data-l="satelliit" aria-pressed="false">Satelliit</button></span>
+      <div class="mtools"><span id="layers" role="group" aria-label="Kaardikiht"><button type="button" data-l="kontuur" aria-pressed="true">Kontuur</button><button type="button" data-l="kaart" aria-pressed="false">Kaart</button><button type="button" data-l="satelliit" aria-pressed="false">Satelliit</button><button type="button" data-l="google" aria-pressed="false" title="Google'i kaart koos liiklusinfoga">Google</button></span>
       <button type="button" class="ghostbtn" id="meBtn" aria-pressed="false" title="Maa- ja Ruumiameti maavarade registri mäeeraldiste piirid (nähtavad suumitasemest 8)">Mäeeraldised</button><button type="button" class="ghostbtn" id="fitRes">Suumi tulemustele</button><button type="button" class="ghostbtn" id="fitEst">Kogu Eesti</button></div></div>
     <div class="mnote" id="mnote" hidden><!--MNOTE--></div>
     <div class="legend" id="pLegend" hidden style="padding:8px 18px"><span><i style="background:var(--seg);border-radius:3px;height:6px;width:18px"></i>lõik</span><span><i class="pt" style="background:var(--m-pick)"></i>valitud karjäär</span><span class="lf"><i class="fl"></i>praamitee</span><span id="meLeg" hidden><img id="meImg" alt="" style="height:16px;vertical-align:middle;margin-right:4px" hidden>mäeeraldised <span class="tag2" id="meZoom"></span></span></div>
-    <div class="legend" id="oLegend" style="padding:8px 18px"><span><i class="pt" style="background:var(--m-dot)"></i>muu karjäär</span><span><i class="pt" style="background:var(--m-on)"></i>toode olemas</span><span><i class="pt" style="background:var(--m-pick)"></i>parimad</span><span><i style="background:var(--panel);box-shadow:inset 0 0 0 2px var(--m-pick)"></i>hind päringul</span><span><i style="background:var(--border);border-radius:0;height:3px;width:16px"></i>riigipiir</span><span class="lf"><i class="fl"></i>praamitee</span></div>
+    <div class="legend" id="oLegend" style="padding:8px 18px"><span><i class="pt" style="background:var(--m-dot)"></i>muu karjäär</span><span><i class="pt" style="background:var(--m-on)"></i>toode olemas</span><span><i class="pt" style="background:var(--m-pick)"></i>parimad</span><span><i style="background:var(--panel);box-shadow:inset 0 0 0 2px var(--m-pick)"></i>hind päringul</span><span class="rp"><i style="background:var(--border);border-radius:0;height:3px;width:16px"></i>riigipiir</span><span class="lf"><i class="fl"></i>praamitee</span></div>
     <div id="map" aria-label="Eesti karjääride kaart. Klõpsa, et määrata objekti asukoht. Suumi hiirerattaga või nuppudega."></div>
     <div class="mapfoot">Klõps kaardil määrab objekti asukoha. Suumi hiirerattaga, kahe sõrmega või +/− nupuga.</div>
   </section>
@@ -103,10 +109,12 @@
         <li><b>Praamid:</b> liinid ja veokite piletihinnad praamid.ee (Virtsu–Kuivastu, Rohuküla–Heltermaa) ja veeteed.com (Rohuküla–Sviby, Triigi–Sõru), vaadatud 12.11.2026. Saaremaa ja Muhu on üks tsoon (Väinatamm).</li>
         <li><b>Hinnad ja fraktsioonid:</b> ettevõtete avalikud hinnakirjad ja tootelistid (kontrollitud 28.12.2026). Üle 12 kuu vanad hinnakirjad on märgitud ⚠, hinda saab ise parandada nupuga ✎. Hinnad on €/t ilma käibemaksuta, laaditud autole karjääris. Merko hinnakirjas pole käibemaksu märgitud, need hinnad on arvestatud käibemaksuta. Hinnad muutuvad ja suurtele kogustele antakse sageli allahindlust, seega küsi enne tellimist kinnitust.</li>
         <li><b>LA-klass</b> on võetud hinnakirjast, toimivusdeklaratsioonist või katseprotokollist (allikas on toote juures). Väiksem LA tähendab kõvemat kivi. „pesemata*“ tähendab, et hinnakirjas pole toodet pestuks märgitud.</li>
+        <li><b>Ettevõtted:</b> karjäär on ettevõtte oma, kui ettevõte on loa omanik või müüb selle karjääri tooteid. Registris eri kujul kirjutatud nimed on kokku pandud, eraisikutest loa omanikud on ühe nimetuse all.</li>
         <li><b>Kaugus</b> arvutatakse mööda teid karjääri ala keskpunktini; viimane lõik karjääri väravani on hinnanguline. Lingiga „Teekond Google Mapsis“ saad teekonda vaadata Google Mapsis.</li>
         <li><b>Veograafik</b> (koormad, ring, veokipäevad) ja <b>mahtude järgi jaotus</b> (registri kaevandatav varu ja loa aastamäär, minimaalse kuluga voo algoritm) on lisatud 1.0-le 2.0 prototüübist.</li>
         <li><b>Distantsikaart</b> näitab iga koha kaugust mööda teid lähima karjäärini, kus valitud toode on olemas (ka siis, kui hind on päringul), umbes 2 km täpsusega. Saartel on praamilõigu pikkus kaugusele juurde arvestatud. Värviastmed on valitud nii, et iga värv katab umbes sama suure ala, seega loe täpset kaugust skaalalt või kursoriga.</li>
         <li><b>Salvestatud otsingud ja projektid</b> jäävad ainult sellesse brauserisse. Jagamislink sisaldab otsingu või projekti sisendit, karjäärid ja hinnad arvutatakse lingi avamisel uuesti. Käsitsi sisestatud hinnad lähevad lingiga kaasa ainult siis, kui selle lingi tegemisel ise valid.</li>
+        <li><b>Google'i kaart ja liiklusinfo</b> (kaardinupp „Google“) tulevad otse Google Maps Platformist, nende kohta kehtivad Google'i <a href="https://www.google.com/help/terms_maps/" target="_blank" rel="noopener">kasutustingimused</a> ja <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privaatsuspõhimõtted</a>.</li>
         <li>Teedevõrk, rannajoon ja piirid: © OpenStreetMapi kaastöötajad (ODbL).</li>
       </ul>
     </div>

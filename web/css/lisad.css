@@ -31,6 +31,33 @@
 .lpbar{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .lpbar b{color:var(--ink)}.lpbar+#ovbar{margin-top:12px}
 #out,#pres{scroll-margin-top:12px}
+/* ettevõtete valik (js/ettevotted.js) */
+#coSum{font-weight:500}#coBox.on #coSum{color:var(--accent);font-weight:600}
+.cof{display:grid;gap:8px;margin:6px 0 4px}
+.cosel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cosel:empty{display:none}
+.coch{display:inline-flex;align-items:center;gap:7px;max-width:100%;font:600 .8rem/1.3 var(--f-body);text-align:left;color:var(--ink);background:var(--accent-soft);border:0;border-radius:99px;padding:5px 10px 5px 12px;cursor:pointer}
+.coch span{font-size:15px;line-height:1;color:var(--muted)}.coch:hover span{color:var(--ink)}
+.cosel .linkbtn{font-size:.82rem;margin-left:4px}
+.colist{max-height:264px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
+.coh,.coi{display:flex;align-items:center;gap:9px;padding:6px 12px 6px 10px}
+.coh{position:sticky;top:0;z-index:1;justify-content:space-between;background:var(--panel);border-bottom:1px solid var(--line);font-size:.74rem;font-weight:600;color:var(--muted)}
+.coi{font-size:.88rem;line-height:1.3;cursor:pointer}.coi:hover{background:var(--bg)}
+.coi input{accent-color:var(--accent);width:16px;height:16px;flex:none;margin:0}
+.coi span{min-width:0;overflow-wrap:anywhere}.coi .coc{flex:none;margin-left:auto;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+#coMsg{margin:0}#coMsg:empty{display:none}
+.cobar{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-top:16px;padding:8px 12px;border-radius:8px;background:var(--accent-soft);font-size:.86rem;line-height:1.45}
+.cobar span{min-width:0;overflow-wrap:anywhere}.cobar .linkbtn{flex:none;color:var(--ink);font-weight:600}#pout>.cobar{margin:0 0 16px}
+.coleg,.gbar{padding:8px 18px 0;align-items:center}.coleg b{color:var(--ink)}.legend .linkbtn{font-size:inherit}
+/* tumedal paneelil on aluskaardi tumesinine praamitee legendis heledal taustal */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mapp.sat:not(.aero) .legend i.fl{height:9px;vertical-align:0;background:repeating-linear-gradient(90deg,var(--m-ferry) 0 10px,transparent 10px 14px) 0 2px/100% 5px no-repeat #fff}}
+:root[data-theme="dark"] .mapp.sat:not(.aero) .legend i.fl{height:9px;vertical-align:0;background:repeating-linear-gradient(90deg,var(--m-ferry) 0 10px,transparent 10px 14px) 0 2px/100% 5px no-repeat #fff}
+/* Google'i aluskaart (js/google.js) */
+.gbar .chk{font-size:inherit;color:var(--ink);font-weight:600}.gbar .chk input{margin:0}.gbar .gl i{width:51px;height:5px;border-radius:2px;margin:0 6px;vertical-align:2px;background:linear-gradient(90deg,#63d668 33%,#ff974d 33% 67%,#f23c32 67%)}.gbar.off .gl{display:none}.gbar.wait{opacity:.55}
+.gbox{position:relative;display:grid;gap:8px;max-height:60vh;overflow:auto;margin:12px 18px 2px;padding:10px 40px 10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.86rem;line-height:1.45}
+#gMsg:empty{display:none}.gbox .svl{max-width:560px}.mapp.goo .legend .rp{display:none}.gbox ol{margin:0;padding-left:18px}.gbox li{margin:2px 0}.gbox .vbody b{color:var(--ink);overflow-wrap:anywhere}.vinfo .vbody a{color:inherit}
+.leaflet-bottom .leaflet-control.glogo{margin:0 0 5px 10px;pointer-events:none}.glogo img{display:block}
+.mapp.goo .leaflet-bottom.leaflet-right{max-width:calc(100% - 128px)}
+.mapp.goo .mlabel{display:none}.mapp.goo .mtarget{color:#17211d;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)}
 
 /* tume kujundus: kaardinupud ja allikaviide järgivad teemat (Leafleti enda heledad värvid on muidu peal) */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .leaflet-bar a{background:var(--panel);color:var(--ink);border-bottom-color:var(--line)}:root:not([data-theme="light"]) .leaflet-bar a.leaflet-disabled{background:var(--bg);color:var(--muted)}:root:not([data-theme="light"]) .leaflet-control-attribution{color:var(--ink)!important}}
@@ -46,7 +73,7 @@ body{padding-block:14px calc(var(--tb) + var(--ts) + var(--tsafe) + 20px)}
 /* vaated: vaikimisi otsing; body.vt = tulemus, body.vk = kaart lehe peal, body.mp = projektirežiim */
 body:not(.vt) :is(#out,#pres,#svNote,#tCtx){display:none!important}
 body:not(.vt):not(.mp) :is(#ovbar,#lpbar){display:none}
-body.vt :is(header,.mode,#svList,#s2box,#frm,#proj),body.vt.mp .grid>.panel:first-child{display:none!important}body.vt.mp .grid{display:contents}
+body.vt :is(header,.mode,#svList,#s2box,#coBox,#frm,#proj),body.vt.mp .grid>.panel:first-child{display:none!important}body.vt.mp .grid{display:contents}
 .pres{margin-top:0}
 /* alumine riba */
 .tbar{display:block;position:fixed;inset:auto 0 0;z-index:1200;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.09);
@@ -75,6 +102,9 @@ body.vk .mapp{visibility:visible}
 .mapp .legend{flex:none;padding:0 12px 8px!important;gap:3px 13px;font-size:.75rem}
 .pmleg{padding:0 12px 8px}
 .leaflet-touch .leaflet-bar a{width:42px;height:42px;line-height:42px;font-size:22px}
+.coi{min-height:42px;font-size:.95rem}.coi input{width:20px;height:20px}.colist{max-height:46vh}.coch{min-height:38px;font-size:.88rem}.cosel .linkbtn{font-size:.9rem}
+.mapp .legend .linkbtn{padding:4px 0}.gbar .chk{padding:0}.gbox{flex:none;margin:0 12px 10px}
+.coleg{flex-wrap:nowrap!important}.coleg .con{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.coleg .linkbtn{flex:none}
 .qsheet{z-index:1001}.qsheet .qx{width:44px;height:44px;top:0;right:0}
 /* tulemuse vaade */
 .tmore{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 0;font:600 .9rem/1.35 var(--f-body);text-align:left;color:var(--ink);background:none;border:solid var(--line);border-width:1px 0;cursor:pointer}

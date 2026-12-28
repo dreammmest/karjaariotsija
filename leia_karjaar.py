@@ -3,6 +3,7 @@
 PyCharmis: vajuta Run. Programm küsib toote, fraktsiooni, koordinaadid ja koguse.
 Käsurealt: python leia_karjaar.py "Purustatud kruus" 0/32 59.18 25.17 [--kogus 500] [--veokulu 0.20] [--lahim]
            [--la 30]  (ainult tooted, mille LA-klass on teada ja <= 30)   [--pesu pestud|pesemata]
+           [--ettevote TREV-2 --ettevote Moreen]  (ainult nende ettevõtete karjäärid)
 Andmebaas karjaarid.db peab olema samas kaustas.
 
 Teekonna pikkus ja sõiduaeg arvutatakse mööda teid (teedevõrk failis teedevork.bin.gz samas kaustas).
@@ -19,6 +20,9 @@ import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import ettevotted  # noqa: E402
+
 DB = os.path.join(HERE, "karjaarid.db")
 KEY_FILE = os.path.join(HERE, "google_api_key.txt")
 ROUTES_URL = "https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix"
@@ -420,19 +424,22 @@ def kysi_arv(kysimus, vaikimisi):
         return vaikimisi
 
 
-def otsi(db, pr, toode, fr, lat, lon, la_max=None, pesu=None, veokulu=0.20, koorem=25.0, ilma_lati=False):
+def otsi(db, pr, toode, fr, lat, lon, la_max=None, pesu=None, veokulu=0.20, koorem=25.0, ilma_lati=False, karjaarid=None):
     """Kõik sobivad karjäärid ühele objektile (ilma Google'ita). Tagastab (read, paringul, la_teadmata, tsoon);
-    iga rida: [kokku €/t, km, hind, vedu, nimi, toode, müüja, lat, lon, allikas, tee km, minutid, hinnanguline, teekond]."""
+    iga rida: [kokku €/t, km, hind, vedu, nimi, toode, müüja, lat, lon, allikas, tee km, minutid, hinnanguline, teekond].
+    karjaarid: lubatud karjääride id-d (ettevotted.vali), None = kõik."""
     today = datetime.date.today().isoformat()
     tz = pr.tsoon(lat, lon)
     rows = db.execute("""SELECT k.nimi, k.lat, k.lon, t.toode, t.fraktsioon, t.hind_eur_t, t.operaator, t.allikas,
-                                t.la_klass, t.pesu, COALESCE(k.tsoon, 'MA'), t.hind_kuupaev
+                                t.la_klass, t.pesu, COALESCE(k.tsoon, 'MA'), t.hind_kuupaev, k.id
                          FROM toode t JOIN karjaar k ON k.id = t.karjaar_id
                          WHERE t.tootegrupp = ? AND coalesce(k.luba_kuni,'9999-12-31') >= ? AND (? = 0 OR k.riik = 'EE')""", (toode, today, 1 if ilma_lati else 0)).fetchall()
     parim = {}
     paringul = {}
     la_teadmata = set()
-    for nimi, qlat, qlon, t, f, hind, op, src, la, pe, qz, kp in rows:
+    for nimi, qlat, qlon, t, f, hind, op, src, la, pe, qz, kp, kid in rows:
+        if karjaarid is not None and kid not in karjaarid:
+            continue
         if fr and norm_fr(f) != fr and not (not f and hind is None):
             continue
         if la_max is not None:
@@ -478,11 +485,17 @@ def main():
     p.add_argument("--kandidaate", type=int, default=20, help=argparse.SUPPRESS)
     p.add_argument("--ilma-google", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--ilma-lati", action="store_true", help="jäta välja Läti karjäärid (kuni 50 km piirist)")
+    p.add_argument("--ettevote", action="append", metavar="NIMI",
+                   help="ainult selle ettevõtte karjäärid (nimi või osa nimest, nt TREV-2; mitme jaoks korda või eralda komaga)")
     a = p.parse_args()
 
     if not os.path.exists(DB):
         raise SystemExit(f"Andmebaasi ei leitud: {DB}\nPane karjaarid.db samasse kausta kui see fail.")
     db = sqlite3.connect(DB)
+    try:
+        karjaarid = ettevotted.vali(db, a.ettevote)
+    except ValueError as e:
+        raise SystemExit(str(e))
     interaktiivne = a.toode is None
     voti = None if a.ilma_google else loe_voti(interaktiivne)
 
@@ -527,7 +540,7 @@ def main():
         tegur = TEGUR
 
         pr = Praamid(db)
-        rows_, paringul, la_teadmata, tz = otsi(db, pr, toode, fr, lat, lon, la_max, pesu, veokulu, a.koorem, a.ilma_lati)
+        rows_, paringul, la_teadmata, tz = otsi(db, pr, toode, fr, lat, lon, la_max, pesu, veokulu, a.koorem, a.ilma_lati, karjaarid)
         parim = {r[4]: r for r in rows_}
         # kandidaadid hinnangu järgi; Google täpsustab nende teekonna
         kand = sorted(parim.values(), key=(lambda r: r[1]) if a.lahim else (lambda r: r[0]))
@@ -547,7 +560,7 @@ def main():
                 google_viga = str(e)
         tulem = sorted(kand, key=(lambda r: r[10]) if a.lahim else (lambda r: r[0]))[: a.top]
 
-        filt = (f" | LA ≤ {la_max}" if la_max else "") + (f" | {pesu}" if pesu else "")
+        filt = (f" | LA ≤ {la_max}" if la_max else "") + (f" | {pesu}" if pesu else "") + (f" | ainult: {', '.join(a.ettevote)}" if a.ettevote else "")
         print(f"\n{toode}{' fr ' + fr if fr else ''}{filt} | veokulu {veokulu} €/t·km")
         if la_max and la_teadmata:
             print(f"(LA-filter jättis välja {len(la_teadmata)} karjääri, mille LA-klass pole avalikult teada)")
