@@ -44,7 +44,7 @@ def leht(mall, css_tag, scripts, local, mnote, artifact=False):
 
 
 def main():
-    mall, css, app, lisad = loe("index.html"), loe("css", "style.css") + loe("css", "lisad.css"), loe("js", "app.js"), loe("js", "lisad.js")
+    mall, css, app, hk, lisad = loe("index.html"), loe("css", "style.css") + loe("css", "lisad.css"), loe("js", "app.js"), loe("js", "hinnakaart.js"), loe("js", "lisad.js")
     data, varu, seis, geo, datajs = andmed()
     net = open(NET, "rb").read()
     site = os.path.join(DIST, "site")
@@ -58,10 +58,10 @@ def main():
     open(os.path.join(site, "data", "teedevork.dat"), "wb").write(net)
     open(os.path.join(site, ".nojekyll"), "w").close()
     open(os.path.join(site, "index.html"), "w", encoding="utf-8").write(leht(
-        mall, '<link rel="stylesheet" href="css/style.css">\n<link rel="stylesheet" href="css/lisad.css">', '<script src="data/data.js"></script>\n<script src="js/app.js"></script>\n<script src="js/lisad.js"></script>',
+        mall, '<link rel="stylesheet" href="css/style.css">\n<link rel="stylesheet" href="css/lisad.css">', '<script src="data/data.js"></script>\n<script src="js/app.js"></script>\n<script src="js/hinnakaart.js"></script>\n<script src="js/lisad.js"></script>',
         True, MNOTE_LOCAL))
     # üksikfailid
-    inline = f"<script>\n{datajs}const NETB64=\"{base64.b64encode(net).decode()}\";\n</script>\n<script>\n{app}</script>\n<script>\n{lisad}</script>"
+    inline = f"<script>\n{datajs}const NETB64=\"{base64.b64encode(net).decode()}\";\n</script>\n<script>\n{app}</script>\n<script>\n{hk}</script>\n<script>\n{lisad}</script>"
     open(os.path.join(DIST, "karjaariotsija.html"), "w", encoding="utf-8").write(
         leht(mall, f"<style>\n{css}</style>", inline, True, MNOTE_LOCAL))
     open(os.path.join(DIST, "karjaariotsija_artifact.html"), "w", encoding="utf-8").write(

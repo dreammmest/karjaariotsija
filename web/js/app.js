@@ -424,14 +424,16 @@ function draw(){
   const T=[target.lat,target.lon];
   const FC=sat?"#7fd3ff":css("--ferry")||"#1f6fb2";
   const rl=(z,st)=>z.rt.path.forEach(s=>L.polyline(s.p,s.f?{renderer:R,color:FC,weight:Math.max(2,st.weight),opacity:Math.max(.7,st.opacity),dashArray:"7 6",interactive:false}:Object.assign({renderer:R,interactive:false},st)).addTo(gRes));
-  res.forEach((z,i)=>{if(i!==sel)rl(z,{color:acc,weight:1.2,opacity:.45})});
-  res.forEach((z,i)=>{const m=L.circleMarker([z.q.lat,z.q.lon],{renderer:R,radius:i===sel?r+5:r+2.5,color:pan,weight:i===sel?2.5:1,fillColor:acc,fillOpacity:1});
+  /* hinnakaardi erksal taustal: teekond tume heleda äärega, parimatel punktidel valge rõngas */
+  const PM=!!(window.pmOn&&pmOn()),RC=PM?"#17211d":acc;
+  res.forEach((z,i)=>{if(i!==sel)rl(z,{color:RC,weight:PM?1.5:1.2,opacity:PM?.6:.45})});
+  res.forEach((z,i)=>{const m=L.circleMarker([z.q.lat,z.q.lon],{renderer:R,radius:i===sel?r+5:r+2.5,color:PM?"#fff":pan,weight:i===sel?(PM?3:2.5):(PM?2:1),fillColor:acc,fillOpacity:1});
     m.on("click",e=>{L.DomEvent.stopPropagation(e);m.closeTooltip();qClick(z.q)});
     m.bindTooltip(`${i+1}. ${esc(z.q.nimi)} · ${z.total==null?"hind päringul":eur(z.total)+" €/t"}`,{direction:"top",offset:[0,-6]});m.addTo(gRes)});
-  noPrice.forEach(x=>{rl(x,{color:ink,weight:1,opacity:.35,dashArray:"4 5"});
+  noPrice.forEach(x=>{rl(x,{color:PM?RC:ink,weight:1,opacity:PM?.6:.35,dashArray:"4 5"});
     L.circleMarker([x.q.lat,x.q.lon],{renderer:R,radius:r+2.5,color:acc,weight:2,fillColor:pan,fillOpacity:1}).on("click",function(e){L.DomEvent.stopPropagation(e);this.closeTooltip();qClick(x.q)}).bindTooltip(`${esc(x.q.nimi)} · ${x.kind==="päringul"?"toode olemas, hind päringul":"registri maavara: "+esc(x.q.mat.join(", "))} · ${fmtKm(x.km)} km`,{direction:"top",offset:[0,-6]}).addTo(gRes)});
   const b=res[sel];
-  if(b){rl(b,{color:acc,weight:3,opacity:1});b.rt.fer.length&&b.rt.path.filter(s=>s.f).forEach(s=>s.p.forEach(pp=>L.circleMarker(pp,{renderer:R,radius:4,color:FC,weight:2,fillColor:pan,fillOpacity:1,interactive:false}).addTo(gRes)));
+  if(b){if(PM)rl(b,{color:"#fff",weight:7,opacity:.95});rl(b,{color:RC,weight:PM?3.5:3,opacity:1});b.rt.fer.length&&b.rt.path.filter(s=>s.f).forEach(s=>s.p.forEach(pp=>L.circleMarker(pp,{renderer:R,radius:4,color:FC,weight:2,fillColor:pan,fillOpacity:1,interactive:false}).addTo(gRes)));
     L.marker([b.q.lat,b.q.lon],{interactive:false,icon:L.divIcon({className:"mbest",html:`${esc(b.q.nimi)} · ${b.total==null?"hind päringul":eur(b.total)+" €/t"}`,iconSize:null,iconAnchor:[-10,28]})}).addTo(gRes)}
   L.marker(T,{interactive:false,icon:L.divIcon({className:"mtarget",html:'<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M17 1v9M17 24v9M1 17h9M24 17h9" stroke="currentColor" stroke-width="2.5"/></svg>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(gRes);
   /* uue otsingu korral suumi objektile ja parimatele */
