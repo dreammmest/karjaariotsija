@@ -23,8 +23,11 @@ jobs:
         run: pip install -r api/requirements.txt httpx
       - name: Kontrolli arvutusi (API test)
         run: python build/test_api.py
+      - name: Paigalda koodi pakkija
+        run: npm install -g esbuild@0.28.2
       - name: Ehita leht andmebaasist
         env:
+          PAKI: "1"
           KARJAAR_API_URL: ${{ vars.KARJAAR_API_URL }}
           GOOGLE_MAPS_KEY: ${{ secrets.GOOGLE_MAPS_KEY }}   # Google'i kaardi võti, võib puududa (README)
         run: python build/build.py

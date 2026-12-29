@@ -3,8 +3,10 @@
   python build/build.py            -> dist/site/ (GitHub Pages: eraldi HTML, CSS, JS ja andmefailid)
                                       dist/karjaariotsija.html (üks fail arvutisse)
                                       dist/karjaariotsija_artifact.html (üks fail Claude'i lehe jaoks)
-GitHub Actions käivitab selle iga muudatuse järel (.github/workflows/pages.yml)."""
-import base64, hashlib, json, os, re, shutil, sys
+Lehe kood pakitakse kokku (märkused ja kohalikud nimed kaovad), kui esbuild on olemas: npm i -g esbuild@0.28.2 või
+muutuja ESBUILD. PAKI=1 nõuab pakkimist, PAKI=0 jätab koodi loetavaks (vigade otsimiseks).
+GitHub Actions käivitab selle iga muudatuse järel (.github/workflows/)."""
+import base64, hashlib, json, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "build"))
@@ -44,6 +46,27 @@ def leht(mall, css_tag, scripts, algus, mnote):
     return s.replace("<!--LOCAL-->\n", f"<script>{algus}</script>\n" if algus else "")
 
 
+def paki(tekst, liik):
+    """Pakib JS- või CSS-koodi kokku. Failidel on ühine globaalne skoop, seepärast jäävad ülemise taseme nimed alles."""
+    tahan = os.environ.get("PAKI", "")
+    prog = os.environ.get("ESBUILD") or shutil.which("esbuild")
+    if tahan == "0" or not prog:
+        if tahan == "1":
+            sys.exit("PAKI=1, aga esbuild puudub (npm i -g esbuild@0.28.2)")
+        return tekst
+    r = subprocess.run([prog, "--minify", "--charset=utf8", "--legal-comments=none", f"--loader={liik}", "--log-level=error"],
+                       input=tekst, capture_output=True, text=True, encoding="utf-8")
+    if r.returncode:
+        sys.exit(f"esbuild ({liik}): {r.stderr[:800]}")
+    return r.stdout.strip() + "\n"
+
+
+def paki_html(tekst):
+    """Eemaldab HTML-i märkused (v.a asenduskohad) ja ridade taanded."""
+    tekst = re.sub(r"<!--(?!(?:CSS|SCRIPTS|MNOTE|LOCAL)-->).*?-->", "", tekst, flags=re.S)
+    return re.sub(r"\n\s+", "\n", tekst)
+
+
 def google_voti():
     """Google'i kaardi API võti (GitHubi saladus GOOGLE_MAPS_KEY). Läheb ainult avalikule veebilehele, mitte üksikfailidesse."""
     v = os.environ.get("GOOGLE_MAPS_KEY", "").strip()
@@ -54,19 +77,21 @@ def google_voti():
 
 
 def main():
-    mall, css = loe("index.html"), loe("css", "style.css") + loe("css", "lisad.css")
-    skriptid = {n: loe("js", n + ".js") for n in SKRIPTID}
+    mall, stiilid = paki_html(loe("index.html")), {n: paki(loe("css", n + ".css"), "css") for n in ("style", "lisad")}
+    css = "".join(stiilid.values())
+    skriptid = {n: paki(loe("js", n + ".js"), "js") for n in SKRIPTID}
     data, varu, seis, geo, datajs = andmed()
     net = open(NET, "rb").read()
     logo = loe("img", "google-maps.svg")
     site = os.path.join(DIST, "site")
     shutil.rmtree(site, ignore_errors=True)
     os.makedirs(os.path.join(site, "data"))
-    for k in ("css", "js", "img"):
-        shutil.copytree(os.path.join(WEB, k), os.path.join(site, k))
+    shutil.copytree(os.path.join(WEB, "img"), os.path.join(site, "img"))
+    for k, failid in (("css", stiilid), ("js", skriptid)):
+        os.makedirs(os.path.join(site, k))
+        for n, x in failid.items():
+            open(os.path.join(site, k, f"{n}.{k}"), "w", encoding="utf-8").write(x)
     open(os.path.join(site, "data", "data.js"), "w", encoding="utf-8").write(datajs)
-    open(os.path.join(site, "data", "karjaarid.json"), "w", encoding="utf-8").write(j({"DATA": data, "VARU": varu, "VARUSEIS": seis}))
-    shutil.copy(os.path.join(WEB, "data", "geo.json"), os.path.join(site, "data", "geo.json"))
     open(os.path.join(site, "data", "teedevork.dat"), "wb").write(net)
     open(os.path.join(site, ".nojekyll"), "w").close()
     # versioon failide aadressis, et brauser ei võtaks pärast uuendust osa faile vahemälust
