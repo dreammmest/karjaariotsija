@@ -16,7 +16,7 @@ DB = os.path.join(ROOT, "karjaarid.db")
 NET = os.path.join(ROOT, "teedevork.bin.gz")
 MNOTE_LOCAL = "Kaardi- ja satelliidikiht töötavad arvutisse salvestatud failis (karjaariotsija.html). Siin veebilehel blokeerib turvapiirang välised kaardipildid."
 # laadimise järjekord; failidel on ühine globaalne skoop
-SKRIPTID = ["app", "distantsikaart", "lisad", "ettevotted", "google", "liiklus", "telefon", "salvestus"]
+SKRIPTID = ["app", "distantsikaart", "lisad", "ettevotted", "google", "liiklus", "nouded", "telefon", "salvestus"]
 MNOTE_ART = ("Kaardi-, satelliidi-, Google'i ja mäeeraldiste kiht ning sõiduaeg liikluse järgi töötavad avalikul veebilehel (dreammmest.github.io/karjaariotsija) ja arvutisse "
              "salvestatud failis. Siin blokeerib turvapiirang välised kaardipildid.")
 

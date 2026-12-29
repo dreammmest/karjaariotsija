@@ -24,8 +24,13 @@
     <details class="s2box" id="svList" hidden><summary>Salvestatud (<span id="svCnt">0</span>)</summary><ul class="svul" id="svItems"></ul><p class="hint" id="svMsg" role="status"></p></details>
     <details class="s2box" id="s2box"><summary>Veograafiku seaded</summary><div class="form s2f">
       <div class="two">
-        <label class="f"><span class="lbl">Veoki koorem (t)</span><input type="text" id="load" inputmode="decimal" value="25"></label>
+        <label class="f"><span class="lbl" id="loadL">Veoki koorem (t)</span><input type="text" id="load" inputmode="decimal" value="25"></label>
         <label class="f"><span class="lbl">Veokeid</span><input type="text" inputmode="decimal" data-s2="N" value="1"></label>
+      </div>
+      <div class="ldb" id="ldBox" hidden>
+        <label class="chk"><input type="checkbox" id="ldOn"> Igal veokil oma koorem</label>
+        <div class="ldl" id="ldList" hidden></div>
+        <p class="hint" id="ldHint" hidden></p>
       </div>
       <div class="two">
         <label class="f"><span class="lbl">Tööpäev, h</span><input type="text" inputmode="decimal" data-s2="H" value="10"></label>
@@ -45,13 +50,11 @@
       <p class="hint" id="coMsg" role="status"></p>
     </div></details>
     <form class="form" id="frm" autocomplete="off">
-      <div class="two">
-        <label class="f fgrp"><span class="lbl">Toode</span><select id="grp"></select></label>
-        <label class="f"><span class="lbl">Fraktsioon (mm)</span><select id="fr"></select></label>
-      </div>
-      <div class="two">
+      <label class="f fgrp"><span class="lbl">Toode</span><select id="grp"></select></label>
+      <div class="two ftwo">
         <label class="f" id="laBox"><span class="lbl">LA-klass<span class="mlong"> (purunemiskindlus)</span></span><select id="la"><option value="0">Kõik (ka teadmata)</option><option value="25">LA ≤ 25</option><option value="30">LA ≤ 30</option><option value="35">LA ≤ 35</option><option value="40">LA ≤ 40</option><option value="50">LA ≤ 50</option></select></label>
         <label class="f" id="peBox"><span class="lbl">Pesemine</span><select id="pesu"><option value="">Kõik</option><option value="pestud">Ainult pestud</option><option value="pesemata">Ainult pesemata</option></select></label>
+        <label class="f" id="frBox"><span class="lbl">Fraktsioon (mm)</span><select id="fr"></select></label>
       </div>
       <div class="fcoord"><label class="f"><span class="lbl">Objekti koordinaadid</span>
         <input type="text" id="coord" placeholder="59.18000, 25.17000" inputmode="decimal" enterkeyhint="search">
@@ -117,6 +120,7 @@
         <li><b>Ettevõtted:</b> karjäär on ettevõtte oma, kui ettevõte on loa omanik või müüb selle karjääri tooteid. Registris eri kujul kirjutatud nimed on kokku pandud, eraisikutest loa omanikud on ühe nimetuse all.</li>
         <li><b>Kaugus</b> arvutatakse mööda teid karjääri ala keskpunktini; viimane lõik karjääri väravani on hinnanguline. Lingiga „Teekond Google Mapsis“ saad teekonda vaadata Google Mapsis.</li>
         <li><b>Veograafik</b> (koormad, ring, veokipäevad) ja <b>mahtude järgi jaotus</b> (registri kaevandatav varu ja loa aastamäär, minimaalse kuluga voo algoritm) on lisatud 1.0-le 2.0 prototüübist.</li>
+        <li><b>Materjalinõuded</b> projektis: määrus nr 101, Transpordiameti juhendid KT_025_J8_r2 ja KT_025_J21_r3, muldkeha ja dreenkihi juhis ning Tallinna määrus nr 35 (vaadatud 29.12.2026). Tee punktid, laius ja liiklussagedus tulevad avalikust teeregistrist, kuhu saadetakse ainult tee number ja kilomeetrid.</li>
         <li><b>Distantsikaart</b> näitab iga koha kaugust mööda teid lähima karjäärini, kus valitud toode on olemas (ka siis, kui hind on päringul), umbes 2 km täpsusega. Saartel on praamilõigu pikkus kaugusele juurde arvestatud. Värviastmed on valitud nii, et iga värv katab umbes sama suure ala, seega loe täpset kaugust skaalalt või kursoriga.</li>
         <li><b>Salvestatud otsingud ja projektid</b> jäävad ainult sellesse brauserisse. Jagamislink sisaldab otsingu või projekti sisendit, karjäärid ja hinnad arvutatakse lingi avamisel uuesti. Käsitsi sisestatud hinnad lähevad lingiga kaasa ainult siis, kui selle lingi tegemisel ise valid.</li>
         <li><b>Sõiduaeg ja veograafik liikluse järgi</b> (kui Google'i võti on lisatud): praegune ja eri päevade tüüpiline sõiduaeg tulevad Google Mapsist, kellele saadetakse karjääri ja objekti koordinaadid. Google arvestab sõiduautoga. Veoki ajaks on võetud tööriista veokiaeg, millele on liidetud ummiku lisaaeg kolmapäeva keskpäevaga võrreldes, aga mitte vähem kui Google'i aeg. Need ajad ei lähe Excelisse ega jagamislingiga kaasa.</li>

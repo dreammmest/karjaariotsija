@@ -136,7 +136,7 @@ function lkBar(){const g=$("gEta"),c=lkOn()&&!LKERR?lkCur():null,v=c?lkEtaV(c.p,
 /* uuendab ainult oma ridu, et pooleli hinna sisestus tulemuses alles jääks; eta=1: ainult praegune aeg */
 function lkPaint(p,eta){const c=lkCur(),e=$("lkEta");lkBar();
  if(!c||!e||p&&c.p!==p)return;e.innerHTML=lkEtaH(c.p,c.r);if(!eta||LKERR){$("lkTyp").innerHTML=lkTypH(c.p,c.r);lkVeduP(c)}if(window.tUpd)tUpd()}
-function lkVeduP(c){const e=$("lkVedu"),q=num("qty",0);if(e&&q>0)e.innerHTML=v2Vedu(c.r,q)}
+function lkVeduP(c){const e=$("lkVedu"),q=num("qty",0);if(e&&q>0){e.innerHTML=v2Vedu(c.r,q);const l=$("ldRow");if(l)l.innerHTML=v2Fleet(c.r,q)}}
 /* veograafiku seadetes: võtme lisamine või päringute arv */
 function lkSet(){const b=$("lkSet"),on=lkOn();$("s2T").hidden=!on;b.hidden=!window.LOCAL;
  b.innerHTML=on?`Sõiduaeg ja veograafik liikluse järgi: Google'i päringuid sel kuul siit brauserist ${big(lkUsed())}, tasuta on ${big(LKFREE)}.`:`Sõiduaeg ja veograafik päris liikluse järgi vajab Google'i võtit. ${lkBtn("key","Lisa võti")}`}
